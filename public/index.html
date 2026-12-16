@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OrbitPay Agent — AI micropayments on Stellar</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <h1>OrbitPay Agent</h1>
+        <p class="tagline">
+          An AI agent wallet that buys API calls with XLM micropayments on Stellar testnet.
+          The API answers <strong>HTTP 402</strong> with an invoice; the agent checks its budget
+          rules, pays on-chain, and retries with the transaction hash as proof.
+        </p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="grid">
+        <article class="card">
+          <h2>Agent wallet</h2>
+          <p class="balance"><span id="agent-balance">…</span> <small>XLM</small></p>
+          <p class="mono break" id="agent-address">loading…</p>
+          <a id="agent-explorer" href="#" target="_blank" rel="noopener">View on Stellar Expert</a>
+        </article>
+
+        <article class="card">
+          <h2>Paid API server</h2>
+          <p class="balance"><span id="server-balance">…</span> <small>XLM</small></p>
+          <p class="mono break" id="server-address">loading…</p>
+          <a id="server-explorer" href="#" target="_blank" rel="noopener">View on Stellar Expert</a>
+          <p class="prices">
+            Prices — summarize: <strong id="price-summarize">…</strong> XLM ·
+            ask: <strong id="price-ask">…</strong> XLM
+          </p>
+        </article>
+
+        <article class="card">
+          <h2>Agent budget rules</h2>
+          <ul class="rules">
+            <li>Per-call cap: <strong id="cap-per-call">…</strong> XLM</li>
+            <li>Daily budget: <strong id="cap-daily">…</strong> XLM</li>
+            <li>Spent today: <strong id="spent-today">…</strong> XLM</li>
+            <li>Remaining: <strong id="remaining-today">…</strong> XLM</li>
+          </ul>
+          <div class="bar" role="img" aria-label="Daily budget usage">
+            <div class="bar-fill" id="budget-bar"></div>
+          </div>
+          <p class="hint">Invoices that break a rule are refused before any payment is sent.</p>
+        </article>
+      </section>
+
+      <section class="card">
+        <h2>Try a paid call</h2>
+        <p class="hint">
+          This button runs the real agent: it will receive a 402 invoice, check the budget
+          rules above, pay on Stellar testnet, and return the AI result with its transaction.
+        </p>
+        <label for="demo-text">Text to summarize (0.10 XLM)</label>
+        <textarea id="demo-text" rows="4">Stellar is a public blockchain network built for payments and asset issuance. Transactions settle in a few seconds with fees of a fraction of a cent, which makes the network suitable for micropayments and cross-border transfers. Because settlement is fast and cheap, software agents can pay for individual API calls instead of buying subscriptions.</textarea>
+        <div class="actions">
+          <button id="run-call" type="button">Run paid summarize call</button>
+          <span id="call-status" class="hint" role="status"></span>
+        </div>
+        <div id="call-result" class="result" hidden></div>
+      </section>
+
+      <section class="card">
+        <h2>Payment history</h2>
+        <p class="hint">Every invoice the agent paid, redeemed, or refused. Transaction links open Stellar Expert (testnet).</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Endpoint</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Transaction</th>
+              </tr>
+            </thead>
+            <tbody id="payments-body">
+              <tr><td colspan="5" class="hint">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>OrbitPay Agent by DevFaysal · Stellar testnet only — testnet XLM has no real-world value.</p>
+    </footer>
+
+    <script src="/dashboard.js"></script>
+  </body>
+</html>
