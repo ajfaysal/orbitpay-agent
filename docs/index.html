@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrbitPay Agent — an AI agent wallet that pays for API calls in XLM</title>
+<meta name="description" content="OrbitPay Agent is an AI agent with its own Stellar wallet. It buys API calls with XLM micropayments: the API answers HTTP 402 with an invoice, the agent checks its budget rules, pays on-chain, and unlocks the answer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%238b7cff'/%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%2357d9ff' stroke-width='2' stroke-dasharray='4 5'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#070b18;
+    --bg-2:#0b1122;
+    --surface:#101830;
+    --surface-2:#141d3a;
+    --border:#26315c;
+    --text:#eef0ff;
+    --muted:#a7b0d8;
+    --faint:#7c86b3;
+    --violet:#8b7cff;
+    --violet-2:#b3a6ff;
+    --cyan:#57d9ff;
+    --green:#3ddc97;
+    --red:#ff7a90;
+    --amber:#ffc46b;
+    --radius:16px;
+    --maxw:1060px;
+    --font:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
+    line-height:1.6;font-size:17px;-webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--violet);color:#fff}
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:6px}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--violet);color:#fff;padding:.6rem 1rem;z-index:50;border-radius:0 0 10px 0}
+  .skip:focus{left:0}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+  section{padding:64px 0}
+  h1,h2,h3{line-height:1.15;margin:0 0 .5em}
+  h2{font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.01em}
+  .lede{color:var(--muted);max-width:62ch;margin:0 0 2rem}
+  .eyebrow{color:var(--violet-2);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;margin:0 0 .6rem}
+
+  /* ---------- header ---------- */
+  header.site{
+    position:sticky;top:0;z-index:20;background:rgba(7,11,24,.86);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .site .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;color:var(--text)}
+  .brand:hover{text-decoration:none}
+  .brand svg{flex:none}
+  nav.main{display:flex;gap:22px;align-items:center}
+  nav.main a{color:var(--muted);font-size:.95rem;font-weight:600}
+  nav.main a:hover{color:var(--text);text-decoration:none}
+  @media (max-width:640px){ nav.main a:not(.gh-link){display:none} }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;overflow:hidden;padding:84px 0 72px;
+    background:
+      radial-gradient(720px 420px at 85% -10%,rgba(139,124,255,.28),transparent 60%),
+      radial-gradient(560px 360px at -10% 30%,rgba(87,217,255,.16),transparent 60%),
+      linear-gradient(180deg,var(--bg-2),var(--bg));
+  }
+  .hero h1{font-size:clamp(2.3rem,6.5vw,4rem);letter-spacing:-.02em;max-width:16ch}
+  .hero h1 .grad{background:linear-gradient(92deg,var(--violet-2),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .sub{font-size:clamp(1.05rem,2.4vw,1.3rem);color:var(--muted);max-width:56ch;margin:0 0 2rem}
+  .hero .sub strong{color:var(--text)}
+  .cta{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:2.4rem}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;padding:.85rem 1.5rem;border-radius:999px;
+    font-weight:700;font-size:1rem;border:1px solid transparent;transition:transform .15s ease,background .15s ease;
+  }
+  .btn:hover{text-decoration:none;transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(92deg,var(--violet),#6a5cff);color:#fff;box-shadow:0 8px 28px rgba(139,124,255,.35)}
+  .btn.ghost{background:transparent;color:var(--text);border-color:var(--border)}
+  .btn.ghost:hover{border-color:var(--violet)}
+  .hero-stats{display:flex;flex-wrap:wrap;gap:12px}
+  .stat{
+    background:rgba(16,24,48,.72);border:1px solid var(--border);border-radius:14px;
+    padding:12px 18px;min-width:150px;
+  }
+  .stat .v{font-size:1.35rem;font-weight:800}
+  .stat .k{color:var(--faint);font-size:.82rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+
+  /* ---------- how it works ---------- */
+  .flow{display:grid;grid-template-columns:1fr;gap:18px}
+  @media (min-width:860px){ .flow{grid-template-columns:repeat(4,1fr)} }
+  .step{
+    position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:26px 22px 22px;
+  }
+  .step .num{
+    position:absolute;top:-14px;left:20px;background:linear-gradient(92deg,var(--violet),#6a5cff);color:#fff;
+    font-weight:800;font-size:.85rem;padding:3px 12px;border-radius:999px;
+  }
+  .step h3{font-size:1.12rem;margin-top:.4rem}
+  .step p{color:var(--muted);margin:0 0 .9rem;font-size:.97rem}
+  .step .arrow{
+    display:none;position:absolute;right:-19px;top:50%;transform:translateY(-50%);z-index:2;color:var(--violet);
+  }
+  @media (min-width:860px){ .step .arrow{display:block} .step:last-child .arrow{display:none} }
+  .chip{
+    display:inline-block;font-family:var(--mono);font-size:.8rem;background:var(--bg-2);
+    border:1px solid var(--border);border-radius:8px;padding:5px 9px;color:var(--violet-2);word-break:break-all;
+  }
+  .chip.warn{color:var(--amber);border-color:#5c4a26}
+  .chip.ok{color:var(--green);border-color:#1f5c40}
+
+  /* ---------- live panel ---------- */
+  .live-panel{
+    background:linear-gradient(180deg,var(--surface-2),var(--surface));
+    border:1px solid var(--border);border-radius:20px;padding:28px;
+  }
+  .live-head{display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;margin-bottom:22px}
+  .live-badge{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:.92rem}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--amber);flex:none}
+  .dot.on{background:var(--green);box-shadow:0 0 0 0 rgba(61,220,151,.5);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(61,220,151,.45)}70%{box-shadow:0 0 0 9px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+  .live-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:24px}
+  @media (min-width:760px){ .live-grid{grid-template-columns:1fr 1fr} }
+  .acct{background:var(--bg-2);border:1px solid var(--border);border-radius:14px;padding:18px}
+  .acct .role{color:var(--faint);font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}
+  .acct .bal{font-size:1.7rem;font-weight:800;margin:0}
+  .acct .bal small{font-size:.95rem;color:var(--muted);font-weight:600}
+  .acct .addr{font-family:var(--mono);font-size:.76rem;color:var(--faint);word-break:break-all;margin:6px 0 0}
+  .pay-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .pay{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;background:var(--bg-2);
+    border:1px solid var(--border);border-radius:12px;padding:13px 16px;
+  }
+  .pay .amt{font-weight:800;font-size:1.05rem;min-width:110px}
+  .pay .memo{font-family:var(--mono);font-size:.8rem;color:var(--violet-2)}
+  .pay .when{color:var(--faint);font-size:.85rem;margin-left:auto}
+  .pay a.tx{font-size:.88rem;font-weight:700}
+  .snapshot-note{color:var(--amber);font-size:.9rem;margin:0 0 14px}
+  .live-note{color:var(--faint);font-size:.9rem;margin:16px 0 0}
+  .skeleton{color:var(--faint)}
+
+  /* ---------- budget ---------- */
+  .cards{display:grid;grid-template-columns:1fr;gap:18px}
+  @media (min-width:820px){ .cards{grid-template-columns:repeat(3,1fr)} }
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px 22px}
+  .card .icon{width:44px;height:44px;border-radius:12px;background:rgba(139,124,255,.14);display:grid;place-items:center;margin-bottom:14px;color:var(--violet-2)}
+  .card h3{font-size:1.1rem}
+  .card p{color:var(--muted);margin:0;font-size:.97rem}
+  .card .big{font-size:1.5rem;font-weight:800;color:var(--text)}
+  .refusal{
+    margin-top:22px;background:var(--bg-2);border:1px solid #5c2b38;border-radius:var(--radius);
+    padding:24px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;
+  }
+  .refusal .invoice{font-family:var(--mono);font-size:.88rem;color:var(--muted)}
+  .refusal .invoice b{color:var(--text)}
+  .stamp{
+    margin-left:auto;font-weight:900;letter-spacing:.1em;color:var(--red);border:2px solid var(--red);
+    border-radius:8px;padding:6px 16px;transform:rotate(-3deg);font-size:1rem;
+  }
+  .refusal p{width:100%;margin:0;color:var(--muted);font-size:.95rem}
+
+  /* ---------- run it ---------- */
+  .terminal{
+    background:#05080f;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;
+  }
+  .terminal .tbar{display:flex;gap:7px;padding:12px 16px;border-bottom:1px solid var(--border);align-items:center}
+  .terminal .tbar span{width:11px;height:11px;border-radius:50%;background:#2a3560}
+  .terminal .tbar em{color:var(--faint);font-style:normal;font-size:.82rem;margin-left:8px;font-family:var(--mono)}
+  .terminal pre{margin:0;padding:20px;overflow-x:auto;font-family:var(--mono);font-size:.92rem;line-height:1.75;color:#cfe3ff}
+  .terminal .c{color:#5f6f9e}
+  .terminal .p{color:var(--cyan)}
+  .run-grid{display:grid;grid-template-columns:1fr;gap:22px}
+  @media (min-width:880px){ .run-grid{grid-template-columns:1.25fr 1fr} }
+  .happens{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+  .happens li{display:flex;gap:12px;color:var(--muted)}
+  .happens svg{flex:none;margin-top:4px;color:var(--green)}
+  .happens b{color:var(--text)}
+
+  /* ---------- footer ---------- */
+  .limits{background:var(--bg-2);border-top:1px solid var(--border)}
+  .limits p{color:var(--muted);max-width:72ch}
+  footer.site{border-top:1px solid var(--border);padding:34px 0 44px;color:var(--faint);font-size:.93rem}
+  footer.site .row{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;justify-content:space-between}
+  footer.site a{color:var(--muted)}
+
+  .reveal{animation:rise .7s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal,.dot.on{animation:none}
+    .btn{transition:none}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="OrbitPay Agent home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="7" fill="#8b7cff"/><circle cx="16" cy="16" r="13" fill="none" stroke="#57d9ff" stroke-width="2" stroke-dasharray="4 5"/></svg>
+      OrbitPay Agent
+    </a>
+    <nav class="main" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#live">Live payments</a>
+      <a href="#budget">Budget rules</a>
+      <a href="#run">Run it</a>
+      <a class="gh-link" href="https://github.com/ajfaysal/orbitpay-agent">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<!-- HERO -->
+<section class="hero" id="top" style="padding-top:84px">
+  <div class="wrap reveal">
+    <p class="eyebrow">AI agent payments on Stellar</p>
+    <h1>An AI agent with its own wallet, <span class="grad">paying for answers in XLM</span></h1>
+    <p class="sub">OrbitPay Agent buys API calls the way a person buys coffee — <strong>per call, automatically, within strict budget rules</strong>. The API replies “402 — pay 0.10 XLM”, the agent pays on Stellar, and the answer unlocks. No API keys. No subscriptions. No human in the loop.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/ajfaysal/orbitpay-agent">
+        <svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        View on GitHub
+      </a>
+      <a class="btn ghost" href="#live">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+        See a live payment
+      </a>
+    </div>
+    <div class="hero-stats" aria-label="Key numbers">
+      <div class="stat"><div class="v">0.05–0.10 XLM</div><div class="k">per AI call</div></div>
+      <div class="stat"><div class="v">~5 seconds</div><div class="k">Stellar settlement</div></div>
+      <div class="stat"><div class="v">402 → pay → 200</div><div class="k">the whole flow</div></div>
+      <div class="stat"><div class="v">0 keys</div><div class="k">API keys needed</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2>Four steps, about five seconds</h2>
+    <p class="lede">The agent wants an AI answer. The API wants payment. Stellar settles it — and the transaction hash itself becomes the receipt.</p>
+    <div class="flow">
+      <article class="step">
+        <span class="num">Step 1</span>
+        <h3>The agent asks</h3>
+        <p>It sends a normal request — “summarize this text” — with no API key and no account.</p>
+        <span class="chip">POST /api/summarize</span>
+        <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </article>
+      <article class="step">
+        <span class="num">Step 2</span>
+        <h3>The API invoices</h3>
+        <p>Instead of an answer, it replies <strong>HTTP 402</strong> with a payment request: an amount, a destination, and a memo naming the invoice.</p>
+        <span class="chip warn">402 · pay 0.10 XLM · memo inv_…</span>
+        <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </article>
+      <article class="step">
+        <span class="num">Step 3</span>
+        <h3>The agent pays</h3>
+        <p>It checks its budget rules first. If the invoice passes, it pays in XLM on Stellar — the memo ties the payment to the invoice.</p>
+        <span class="chip">tx f29dcd44… · 0.10 XLM</span>
+        <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </article>
+      <article class="step">
+        <span class="num">Step 4</span>
+        <h3>The answer unlocks</h3>
+        <p>The agent retries with the transaction hash. The server verifies it on Horizon and returns the answer. Each hash works exactly once.</p>
+        <span class="chip ok">200 · answer delivered</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE PANEL -->
+<section id="live" style="padding-top:8px">
+  <div class="wrap">
+    <p class="eyebrow">Proof, not promises</p>
+    <h2>Real payments, live from the network</h2>
+    <p class="lede">This panel reads the demo agent's actual Stellar testnet account. Every payment below is a real transaction you can open and inspect.</p>
+    <div class="live-panel">
+      <div class="live-head">
+        <span class="live-badge"><span class="dot" id="live-dot" aria-hidden="true"></span><span id="live-status">Loading live testnet data…</span></span>
+        <a href="https://stellar.expert/explorer/testnet/account/GDAILB7KCGNOJMDKJX4OIVVKKZ427WK6WDBW2AY6GXEUCLPWQMWBBVUJ">Open agent account on Stellar Expert</a>
+      </div>
+      <div class="live-grid">
+        <div class="acct">
+          <p class="role">Agent wallet</p>
+          <p class="bal"><span id="agent-balance" class="skeleton">—</span> <small>XLM (testnet)</small></p>
+          <p class="addr">GDAILB7KCGNOJMDKJX4OIVVKKZ427WK6WDBW2AY6GXEUCLPWQMWBBVUJ</p>
+        </div>
+        <div class="acct">
+          <p class="role">API server wallet</p>
+          <p class="bal"><span id="server-balance" class="skeleton">—</span> <small>XLM (testnet)</small></p>
+          <p class="addr">GBAQSZAFUX6I3FJCF2K53VINPMN7UBKSY6VXBHVZN7XPL2ROIZVVOBWZ</p>
+        </div>
+      </div>
+      <p class="snapshot-note" id="snapshot-note">Showing verified payments from the first live run. Live data loads automatically when the network is reachable.</p>
+      <ul class="pay-list" id="pay-list" aria-live="polite">
+        <li class="pay">
+          <span class="amt">0.05 XLM</span>
+          <span class="memo">memo inv_c8b1c127f728</span>
+          <span class="when">Ask call</span>
+          <a class="tx" href="https://stellar.expert/explorer/testnet/tx/2cf286d5dac42623fa7d1771f57345ecaa2aa35eebf1a78fc11a585c8592f2a9">View transaction</a>
+        </li>
+        <li class="pay">
+          <span class="amt">0.10 XLM</span>
+          <span class="memo">memo inv_bbba6b94b51e</span>
+          <span class="when">Summarize call</span>
+          <a class="tx" href="https://stellar.expert/explorer/testnet/tx/f29dcd447e5fe334eeaedd4aa6a0453f478d62aabfe31b958974d121b126459a">View transaction</a>
+        </li>
+      </ul>
+      <p class="live-note">Data source: Horizon testnet API (horizon-testnet.stellar.org), fetched in your browser. Testnet XLM has no real-world value — these payments prove the flow, not a balance.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BUDGET RULES -->
+<section id="budget" style="padding-top:8px">
+  <div class="wrap">
+    <p class="eyebrow">Spending under control</p>
+    <h2>An agent that can say no</h2>
+    <p class="lede">Autonomous money needs hard limits. Before paying anything, the agent checks three rules — and refuses invoices that break them, without sending a transaction.</p>
+    <div class="cards">
+      <article class="card">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v3M12 18v3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M3 12h3M18 12h3M5.6 18.4l2.2-2.2M16.2 7.8l2.2-2.2"/><circle cx="12" cy="12" r="3.2"/></svg></div>
+        <h3>Per-call cap</h3>
+        <p><span class="big">0.50 XLM</span><br>No single call may cost more than this, whatever the invoice says.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+        <h3>Daily budget</h3>
+        <p><span class="big">5 XLM / day</span><br>Total spending resets daily. When the budget is spent, calls stop.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3>Destination allowlist</h3>
+        <p><span class="big">Known sellers only</span><br>The agent pays only accounts on its allowlist — never a surprise address.</p>
+      </article>
+    </div>
+    <div class="refusal" role="img" aria-label="Example: an invoice for 2.00 XLM is refused because it exceeds the 0.50 XLM per-call cap. No transaction is sent.">
+      <span class="invoice">Invoice: <b>2.00 XLM</b> · memo inv_9f31… · per-call cap <b>0.50 XLM</b></span>
+      <span class="stamp">REFUSED</span>
+      <p>The agent logs the refusal with its reason and sends nothing. The same protection stops a reused transaction hash (HTTP 409) and payments to the wrong destination.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RUN IT -->
+<section id="run" style="padding-top:8px">
+  <div class="wrap">
+    <p class="eyebrow">Try it yourself</p>
+    <h2>Running in about a minute</h2>
+    <p class="lede">No API keys, no manual wallet setup, no cost. Testnet accounts are created and funded automatically.</p>
+    <div class="run-grid">
+      <div class="terminal" aria-label="Terminal commands to run OrbitPay Agent">
+        <div class="tbar"><span></span><span></span><span></span><em>terminal</em></div>
+        <pre><span class="c"># clone the project</span>
+<span class="p">$</span> git clone https://github.com/ajfaysal/orbitpay-agent.git
+<span class="p">$</span> cd orbitpay-agent
+
+<span class="c"># install and start — accounts fund themselves</span>
+<span class="p">$</span> npm install
+<span class="p">$</span> npm start
+
+<span class="c"># then open the dashboard</span>
+<span class="p">→</span> http://localhost:3000/</pre>
+      </div>
+      <div>
+        <ul class="happens">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span><b>Accounts appear.</b> Agent and server wallets are created and funded on testnet via Friendbot.</span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span><b>The demo runs itself.</b> Two paid AI calls, a budget refusal, and a replay check — with real transaction hashes printed.</span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span><b>The dashboard opens.</b> Live balances, budget status, payment history, and a one-click paid call.</span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span><b>Tests included.</b> <span style="font-family:var(--mono)">npm test</span> runs 19 offline tests; <span style="font-family:var(--mono)">npm run demo</span> is the standalone proof.</span></li>
+        </ul>
+        <p style="margin-top:20px"><a href="https://github.com/ajfaysal/orbitpay-agent#readme">Read the full README on GitHub →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIMITATIONS -->
+<section class="limits" style="padding:52px 0">
+  <div class="wrap">
+    <p class="eyebrow">Honest limits</p>
+    <h2 style="font-size:1.4rem">What this is — and is not</h2>
+    <p>OrbitPay Agent runs on <strong>Stellar testnet only</strong>; testnet XLM has no real-world value. It is a <strong>single-node demo</strong>: invoices live in memory and redemptions in a local JSON ledger, which is right-sized for showing the flow, not for running a production payment service. The AI answers come from free public endpoints with per-IP quotas; if every route is unavailable, the API returns 502 and the payment proof stays valid for a retry — money is never taken for an answer that did not arrive.</p>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap row">
+    <span>Built by <strong style="color:var(--muted)">DevFaysal</strong> · MIT License</span>
+    <span>
+      <a href="https://github.com/ajfaysal/orbitpay-agent">GitHub repository</a> ·
+      <a href="https://stellar.expert/explorer/testnet/account/GDAILB7KCGNOJMDKJX4OIVVKKZ427WK6WDBW2AY6GXEUCLPWQMWBBVUJ">Agent on Stellar Expert</a> ·
+      <a href="#top">Back to top</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var HORIZON = "https://horizon-testnet.stellar.org";
+  var AGENT = "GDAILB7KCGNOJMDKJX4OIVVKKZ427WK6WDBW2AY6GXEUCLPWQMWBBVUJ";
+  var SERVER = "GBAQSZAFUX6I3FJCF2K53VINPMN7UBKSY6VXBHVZN7XPL2ROIZVVOBWZ";
+  var dot = document.getElementById("live-dot");
+  var status = document.getElementById("live-status");
+  var note = document.getElementById("snapshot-note");
+  var list = document.getElementById("pay-list");
+
+  function fmtAmount(a){
+    var n = parseFloat(a);
+    if (isNaN(n)) return a;
+    return n.toFixed(7).replace(/0+$/,"").replace(/\.$/,".0");
+  }
+  function fmtBalance(a){
+    var n = parseFloat(a);
+    if (isNaN(n)) return a;
+    return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  function fmtWhen(iso){
+    var d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return d.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) + " UTC";
+  }
+  function getJSON(url){
+    return fetch(url,{headers:{"Accept":"application/json"}}).then(function(r){
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      return r.json();
+    });
+  }
+  function setBalance(id, acct){
+    return getJSON(HORIZON+"/accounts/"+acct).then(function(d){
+      var nat = (d.balances||[]).filter(function(b){return b.asset_type==="native";})[0];
+      if(nat) document.getElementById(id).textContent = fmtBalance(nat.balance);
+    });
+  }
+  function renderPayments(payments){
+    list.innerHTML = "";
+    payments.forEach(function(p){
+      var li = document.createElement("li");
+      li.className = "pay";
+      var amt = document.createElement("span");
+      amt.className = "amt";
+      amt.textContent = fmtAmount(p.amount) + " XLM";
+      var memo = document.createElement("span");
+      memo.className = "memo";
+      memo.textContent = p.memo ? "memo " + p.memo : "payment";
+      var when = document.createElement("span");
+      when.className = "when";
+      when.textContent = fmtWhen(p.created_at);
+      var a = document.createElement("a");
+      a.className = "tx";
+      a.href = "https://stellar.expert/explorer/testnet/tx/" + p.transaction_hash;
+      a.textContent = "View transaction";
+      li.appendChild(amt); li.appendChild(memo); li.appendChild(when); li.appendChild(a);
+      list.appendChild(li);
+    });
+  }
+  function loadPayments(){
+    return getJSON(HORIZON+"/accounts/"+AGENT+"/payments?order=desc&limit=12").then(function(d){
+      var recs = ((d._embedded||{}).records||[]).filter(function(r){
+        return r.type==="payment" && r.asset_type==="native" && r.from===AGENT;
+      }).slice(0,5);
+      if(!recs.length) throw new Error("no payments");
+      return Promise.all(recs.map(function(r){
+        return getJSON(HORIZON+"/transactions/"+r.transaction_hash).then(function(tx){
+          r.memo = tx.memo || "";
+          return r;
+        }).catch(function(){ r.memo=""; return r; });
+      }));
+    }).then(renderPayments);
+  }
+  Promise.allSettled([setBalance("agent-balance",AGENT), setBalance("server-balance",SERVER), loadPayments()])
+    .then(function(results){
+      var ok = results.some(function(r){return r.status==="fulfilled";});
+      if(ok){
+        dot.classList.add("on");
+        status.textContent = "Live from Stellar testnet";
+        note.style.display = "none";
+      } else {
+        status.textContent = "Live data unavailable — showing verified snapshot";
+      }
+    });
+})();
+</script>
+</body>
+</html>
