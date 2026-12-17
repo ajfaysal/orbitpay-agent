@@ -51,7 +51,7 @@
     position:sticky;top:0;z-index:20;background:rgba(7,11,24,.86);backdrop-filter:blur(10px);
     border-bottom:1px solid var(--border);
   }
-  .site .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+  .site .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;color:var(--text)}
   .brand:hover{text-decoration:none}
   .brand svg{flex:none}
@@ -108,7 +108,7 @@
   @media (min-width:860px){ .step .arrow{display:block} .step:last-child .arrow{display:none} }
   .chip{
     display:inline-block;font-family:var(--mono);font-size:.8rem;background:var(--bg-2);
-    border:1px solid var(--border);border-radius:8px;padding:5px 9px;color:var(--violet-2);word-break:break-all;
+    border:1px solid var(--border);border-radius:8px;padding:5px 9px;color:var(--violet-2);overflow-wrap:anywhere;
   }
   .chip.warn{color:var(--amber);border-color:#5c4a26}
   .chip.ok{color:var(--green);border-color:#1f5c40}
@@ -259,7 +259,7 @@
         <span class="num">Step 2</span>
         <h3>The API invoices</h3>
         <p>Instead of an answer, it replies <strong>HTTP 402</strong> with a payment request: an amount, a destination, and a memo naming the invoice.</p>
-        <span class="chip warn">402 · pay 0.10 XLM · memo inv_…</span>
+        <span class="chip warn">402 · 0.10 XLM · memo inv_…</span>
         <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </article>
       <article class="step">
