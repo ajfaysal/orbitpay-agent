@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 190" role="img" aria-label="OrbitPay Agent">
+  <defs>
+    <linearGradient id="op-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5a3df0"/>
+      <stop offset="45%" stop-color="#7c6cff"/>
+      <stop offset="75%" stop-color="#2fb9e8"/>
+      <stop offset="100%" stop-color="#19d3da"/>
+    </linearGradient>
+    <linearGradient id="op-grad-soft" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6a5cff"/>
+      <stop offset="100%" stop-color="#57d9ff"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(90,2)">
+    <path d="M 96.5 44.5 A 38 38 0 1 0 97.5 76" fill="none" stroke="url(#op-grad)" stroke-width="7" stroke-linecap="round"/>
+    <g stroke="url(#op-grad-soft)" stroke-width="2.4" stroke-linecap="round">
+      <line x1="60" y1="34" x2="45" y2="48"/><line x1="60" y1="34" x2="76" y2="47"/>
+      <line x1="45" y1="48" x2="60" y2="60"/><line x1="76" y1="47" x2="60" y2="60"/>
+      <line x1="45" y1="48" x2="40" y2="68"/><line x1="76" y1="47" x2="78" y2="66"/>
+      <line x1="40" y1="68" x2="60" y2="60"/><line x1="78" y1="66" x2="60" y2="60"/>
+      <line x1="40" y1="68" x2="52" y2="80"/><line x1="60" y1="60" x2="52" y2="80"/>
+      <line x1="60" y1="60" x2="72" y2="78"/>
+    </g>
+    <g>
+      <circle cx="60" cy="34" r="5.2" fill="#7c6cff"/><circle cx="45" cy="48" r="4.6" fill="#19c8d8"/>
+      <circle cx="76" cy="47" r="4.6" fill="#19c8d8"/><circle cx="40" cy="68" r="4.4" fill="#7c6cff"/>
+      <circle cx="78" cy="66" r="4.2" fill="#7c6cff"/><circle cx="52" cy="80" r="4.4" fill="#19c8d8"/>
+      <circle cx="72" cy="78" r="3.6" fill="#19c8d8"/><circle cx="60" cy="60" r="6.4" fill="#8b7cff"/>
+      <circle cx="60" cy="60" r="2.6" fill="#eef0ff"/>
+    </g>
+    <path d="M 8 84 A 58 21 -24 0 0 104 30" fill="none" stroke="url(#op-grad)" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M 104 18 L 112 34 L 95 33 Z" fill="#19c8d8"/>
+  </g>
+  <text x="150" y="158" text-anchor="middle" font-family="'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="34" font-weight="800" letter-spacing="-0.5" fill="#eef0ff">OrbitPay</text>
+  <text x="152" y="180" text-anchor="middle" font-family="'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12.5" font-weight="700" letter-spacing="7" fill="#8f9bd8">AGENT</text>
+</svg>

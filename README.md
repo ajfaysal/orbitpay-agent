@@ -1,6 +1,6 @@
 <p align="center">
-  <img src="docs/assets/logo-full.png#gh-light-mode-only" width="320" alt="OrbitPay Agent">
-  <img src="docs/assets/logo-full-dark.png#gh-dark-mode-only" width="320" alt="OrbitPay Agent">
+  <img src="docs/assets/logo-stacked-light.png#gh-light-mode-only" width="320" alt="OrbitPay Agent">
+  <img src="docs/assets/logo-stacked-dark.png#gh-dark-mode-only" width="320" alt="OrbitPay Agent">
 </p>
 
 # OrbitPay Agent
