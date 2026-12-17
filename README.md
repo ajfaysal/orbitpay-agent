@@ -1,3 +1,8 @@
+<p align="center">
+  <img src="docs/assets/logo-full.png#gh-light-mode-only" width="320" alt="OrbitPay Agent">
+  <img src="docs/assets/logo-full-dark.png#gh-dark-mode-only" width="320" alt="OrbitPay Agent">
+</p>
+
 # OrbitPay Agent
 
 An AI agent micropayment wallet on Stellar testnet. Paid APIs answer **HTTP 402** with a Stellar payment request; the agent checks its budget rules, pays in XLM, and retries with the transaction hash as proof — no API keys, no subscriptions, no human in the loop.

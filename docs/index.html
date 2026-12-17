@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OrbitPay Agent — an AI agent wallet that pays for API calls in XLM</title>
 <meta name="description" content="OrbitPay Agent is an AI agent with its own Stellar wallet. It buys API calls with XLM micropayments: the API answers HTTP 402 with an invoice, the agent checks its budget rules, pays on-chain, and unlocks the answer. Try the live testnet demo in your browser.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%238b7cff'/%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%2357d9ff' stroke-width='2' stroke-dasharray='4 5'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="assets/logo-icon.png">
 <style>
   :root{
     --bg:#070b18;
@@ -55,7 +55,7 @@
   .site .bar{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:var(--header-h);padding-top:10px;padding-bottom:10px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;color:var(--text);flex:none}
   .brand:hover{text-decoration:none}
-  .brand svg{flex:none}
+  .brand img{flex:none;display:block}
   nav.main{display:flex;gap:4px;align-items:center}
   nav.main a{color:var(--muted);font-size:.95rem;font-weight:600;padding:8px 11px;border-radius:999px}
   nav.main a:hover{color:var(--text);text-decoration:none;background:rgba(139,124,255,.12)}
@@ -331,6 +331,8 @@
   .limits{background:var(--bg-2);border-top:1px solid var(--border)}
   .limits p{color:var(--muted);max-width:72ch}
   footer.site{border-top:1px solid var(--border);padding:34px 0 44px;color:var(--faint);font-size:.93rem}
+  .footer-logo{text-align:center;margin:0 0 24px}
+  .footer-logo img{width:min(240px,70vw);height:auto}
   footer.site .row{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;justify-content:space-between}
   footer.site a{color:var(--muted)}
 
@@ -349,7 +351,7 @@
 <header class="site">
   <div class="wrap bar">
     <a class="brand" href="#top" aria-label="OrbitPay Agent home">
-      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="7" fill="#8b7cff"/><circle cx="16" cy="16" r="13" fill="none" stroke="#57d9ff" stroke-width="2" stroke-dasharray="4 5"/></svg>
+      <img src="assets/logo-icon.png" alt="" width="34" height="34">
       OrbitPay Agent
     </a>
     <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open menu">
@@ -697,6 +699,9 @@
 </main>
 
 <footer class="site">
+  <div class="wrap">
+    <p class="footer-logo"><img src="assets/logo-full-dark.png" alt="OrbitPay Agent" width="240"></p>
+  </div>
   <div class="wrap row">
     <span>Built by <strong style="color:var(--muted)">DevFaysal</strong> · MIT License</span>
     <span>
