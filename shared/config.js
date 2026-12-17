@@ -56,6 +56,8 @@ export function loadConfig(overrides = {}) {
     prices: {
       summarize: get('PRICE_SUMMARIZE_XLM', '0.10'),
       ask: get('PRICE_ASK_XLM', '0.05'),
+      translate: get('PRICE_TRANSLATE_XLM', '0.05'),
+      sentiment: get('PRICE_SENTIMENT_XLM', '0.03'),
     },
     budget: {
       perCallCapXlm: get('PER_CALL_CAP_XLM', '0.50'),

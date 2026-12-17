@@ -26,7 +26,7 @@ const config = {
   agentPublic: agentKeypair.publicKey(),
   serverSecret: serverKeypair.secret(),
   serverPublic: serverKeypair.publicKey(),
-  prices: { summarize: '0.10', ask: '0.05' },
+  prices: { summarize: '0.10', ask: '0.05', translate: '0.05', sentiment: '0.03' },
   budget: { perCallCapXlm: '0.50', dailyBudgetXlm: '5' },
   invoiceTtlMs: 10 * 60 * 1000,
   ledgerPath: join(tmp, 'ledger.json'),
@@ -47,6 +47,12 @@ const fakeAi = {
   },
   async answerQuestion(question) {
     return `Answer to: ${question}`;
+  },
+  async translateText(text, targetLanguage) {
+    return `[${targetLanguage}] ${text}`;
+  },
+  async sentimentText() {
+    return 'Sentiment: positive\nThe text sounds upbeat.';
   },
 };
 
@@ -181,4 +187,65 @@ test('agent refuses to pay a destination outside its allowlist', async () => {
   assert.equal(result.ok, false);
   assert.equal(result.stage, 'budget_rejected');
   assert.match(result.reason, /allowlist/);
+});
+
+test('402 invoice carries an x402-style accepts array', async () => {
+  const { status, body } = await post('/api/ask', { question: 'interop?' });
+  assert.equal(status, 402);
+  assert.ok(Array.isArray(body.invoice.accepts));
+  const entry = body.invoice.accepts[0];
+  assert.equal(entry.scheme, 'exact');
+  assert.equal(entry.network, 'stellar:testnet');
+  assert.equal(entry.asset, 'XLM');
+  assert.equal(entry.amount, '0.05');
+  assert.equal(entry.payTo, config.serverPublic);
+  assert.equal(entry.memo, body.invoice.id);
+});
+
+test('X-PAYMENT header alias redeems a payment like X-Payment-Tx', async () => {
+  const unpaid = await post('/api/ask', { question: 'alias check' });
+  registerPayment('tx-alias', unpaid.body.invoice.id, '0.05');
+  const res = await fetch(`${baseUrl}/api/ask`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-payment': 'tx-alias' },
+    body: JSON.stringify({ question: 'alias check' }),
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.match(body.result, /Answer to:/);
+});
+
+test('translate endpoint runs the same 402 -> pay -> 200 flow', async () => {
+  const unpaid = await post('/api/translate', { text: 'Good morning', targetLanguage: 'Spanish' });
+  assert.equal(unpaid.status, 402);
+  assert.equal(unpaid.body.invoice.amount, '0.05');
+  registerPayment('tx-translate', unpaid.body.invoice.id, '0.05');
+  const paid = await post(
+    '/api/translate',
+    { text: 'Good morning', targetLanguage: 'Spanish' },
+    'tx-translate',
+  );
+  assert.equal(paid.status, 200);
+  assert.match(paid.body.result, /\[Spanish\] Good morning/);
+});
+
+test('sentiment endpoint runs the same 402 -> pay -> 200 flow', async () => {
+  const unpaid = await post('/api/sentiment', { text: 'I love this flow' });
+  assert.equal(unpaid.status, 402);
+  assert.equal(unpaid.body.invoice.amount, '0.03');
+  registerPayment('tx-sentiment', unpaid.body.invoice.id, '0.03');
+  const paid = await post('/api/sentiment', { text: 'I love this flow' }, 'tx-sentiment');
+  assert.equal(paid.status, 200);
+  assert.match(paid.body.result, /Sentiment: positive/);
+});
+
+test('responses carry basic security headers', async () => {
+  const res = await fetch(`${baseUrl}/api/ask`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ question: 'headers?' }),
+  });
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  assert.equal(res.headers.get('referrer-policy'), 'no-referrer');
 });

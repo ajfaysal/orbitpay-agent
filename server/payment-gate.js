@@ -72,6 +72,19 @@ export class PaymentGate {
       destination: this.config.serverPublic,
       memo: id,
       network: 'stellar-testnet',
+      // x402-style accepts array so x402-aware clients can interoperate.
+      // Additive only: the original invoice fields above stay unchanged.
+      accepts: [
+        {
+          scheme: 'exact',
+          network: 'stellar:testnet',
+          asset: 'XLM',
+          amount: priceXlm,
+          payTo: this.config.serverPublic,
+          memo: id,
+          invoiceId: id,
+        },
+      ],
       createdAt: new Date(now).toISOString(),
       expiresAt: new Date(now + this.config.invoiceTtlMs).toISOString(),
     };
