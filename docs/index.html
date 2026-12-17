@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OrbitPay Agent — an AI agent wallet that pays for API calls in XLM</title>
-<meta name="description" content="OrbitPay Agent is an AI agent with its own Stellar wallet. It buys API calls with XLM micropayments: the API answers HTTP 402 with an invoice, the agent checks its budget rules, pays on-chain, and unlocks the answer.">
+<meta name="description" content="OrbitPay Agent is an AI agent with its own Stellar wallet. It buys API calls with XLM micropayments: the API answers HTTP 402 with an invoice, the agent checks its budget rules, pays on-chain, and unlocks the answer. Try the live testnet demo in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%238b7cff'/%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%2357d9ff' stroke-width='2' stroke-dasharray='4 5'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -24,11 +24,12 @@
     --amber:#ffc46b;
     --radius:16px;
     --maxw:1060px;
+    --header-h:68px;
     --font:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
     --mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,"Liberation Mono",monospace;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 18px)}
   body{
     margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
     line-height:1.6;font-size:17px;-webkit-font-smoothing:antialiased;
@@ -36,29 +37,52 @@
   ::selection{background:var(--violet);color:#fff}
   a{color:var(--cyan);text-decoration:none}
   a:hover{text-decoration:underline}
-  a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:6px}
-  .skip{position:absolute;left:-9999px;top:0;background:var(--violet);color:#fff;padding:.6rem 1rem;z-index:50;border-radius:0 0 10px 0}
+  a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:6px}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--violet);color:#fff;padding:.6rem 1rem;z-index:60;border-radius:0 0 10px 0}
   .skip:focus{left:0}
   .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
-  section{padding:64px 0}
+  section{padding:64px 0;scroll-margin-top:calc(var(--header-h) + 18px)}
   h1,h2,h3{line-height:1.15;margin:0 0 .5em}
   h2{font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.01em}
   .lede{color:var(--muted);max-width:62ch;margin:0 0 2rem}
   .eyebrow{color:var(--violet-2);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;margin:0 0 .6rem}
 
-  /* ---------- header ---------- */
+  /* ---------- header / nav ---------- */
   header.site{
-    position:sticky;top:0;z-index:20;background:rgba(7,11,24,.86);backdrop-filter:blur(10px);
+    position:sticky;top:0;z-index:40;background:rgba(7,11,24,.88);backdrop-filter:blur(10px);
     border-bottom:1px solid var(--border);
   }
-  .site .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;color:var(--text)}
+  .site .bar{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:var(--header-h);padding-top:10px;padding-bottom:10px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;color:var(--text);flex:none}
   .brand:hover{text-decoration:none}
   .brand svg{flex:none}
-  nav.main{display:flex;gap:22px;align-items:center}
-  nav.main a{color:var(--muted);font-size:.95rem;font-weight:600}
-  nav.main a:hover{color:var(--text);text-decoration:none}
-  @media (max-width:640px){ nav.main a:not(.gh-link){display:none} }
+  nav.main{display:flex;gap:4px;align-items:center}
+  nav.main a{color:var(--muted);font-size:.95rem;font-weight:600;padding:8px 11px;border-radius:999px}
+  nav.main a:hover{color:var(--text);text-decoration:none;background:rgba(139,124,255,.12)}
+  nav.main a.active{color:#fff;background:rgba(139,124,255,.22)}
+  nav.main a.gh-btn{
+    display:inline-flex;align-items:center;gap:8px;color:#fff;margin-left:8px;
+    background:linear-gradient(92deg,var(--violet),#6a5cff);border:1px solid transparent;
+    box-shadow:0 4px 16px rgba(139,124,255,.3);
+  }
+  nav.main a.gh-btn:hover{background:linear-gradient(92deg,var(--violet),#6a5cff);color:#fff}
+  .nav-toggle{
+    display:none;align-items:center;justify-content:center;width:44px;height:44px;flex:none;
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;color:var(--text);cursor:pointer;
+  }
+  .nav-toggle svg{display:block}
+  .nav-toggle svg[hidden]{display:none}
+  @media (max-width:820px){
+    .nav-toggle{display:inline-flex}
+    nav.main{
+      position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:2px;
+      background:rgba(9,13,28,.98);border-bottom:1px solid var(--border);padding:10px 16px 16px;
+      box-shadow:0 18px 34px rgba(0,0,0,.45);
+    }
+    nav.main[hidden]{display:none}
+    nav.main a{padding:12px 14px;font-size:1rem;border-radius:12px}
+    nav.main a.gh-btn{justify-content:center;margin:8px 0 0;padding:12px 14px}
+  }
 
   /* ---------- hero ---------- */
   .hero{
@@ -76,11 +100,16 @@
   .btn{
     display:inline-flex;align-items:center;gap:9px;padding:.85rem 1.5rem;border-radius:999px;
     font-weight:700;font-size:1rem;border:1px solid transparent;transition:transform .15s ease,background .15s ease;
+    cursor:pointer;font-family:inherit;
   }
   .btn:hover{text-decoration:none;transform:translateY(-1px)}
   .btn.primary{background:linear-gradient(92deg,var(--violet),#6a5cff);color:#fff;box-shadow:0 8px 28px rgba(139,124,255,.35)}
   .btn.ghost{background:transparent;color:var(--text);border-color:var(--border)}
   .btn.ghost:hover{border-color:var(--violet)}
+  .btn.danger{background:transparent;color:var(--red);border-color:#5c2b38}
+  .btn.danger:hover{border-color:var(--red)}
+  .btn.small{padding:.55rem 1.05rem;font-size:.92rem}
+  .btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
   .hero-stats{display:flex;flex-wrap:wrap;gap:12px}
   .stat{
     background:rgba(16,24,48,.72);border:1px solid var(--border);border-radius:14px;
@@ -88,6 +117,124 @@
   }
   .stat .v{font-size:1.35rem;font-weight:800}
   .stat .k{color:var(--faint);font-size:.82rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+
+  /* ---------- demo ---------- */
+  .demo-shell{
+    background:linear-gradient(180deg,var(--surface-2),var(--surface));
+    border:1px solid var(--border);border-radius:22px;padding:26px;
+    box-shadow:0 24px 60px rgba(0,0,0,.35);
+  }
+  .demo-steps{
+    list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;
+  }
+  .demo-steps li{
+    display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;
+    border:1px solid var(--border);color:var(--faint);font-weight:700;font-size:.88rem;background:var(--bg-2);
+  }
+  .demo-steps .n{
+    display:grid;place-items:center;width:22px;height:22px;border-radius:50%;flex:none;
+    background:var(--surface-2);border:1px solid var(--border);font-size:.78rem;color:var(--muted);
+  }
+  .demo-steps li.current{color:#fff;border-color:var(--violet);background:rgba(139,124,255,.16)}
+  .demo-steps li.current .n{background:var(--violet);border-color:var(--violet);color:#fff}
+  .demo-steps li.done{color:var(--green);border-color:#1f5c40}
+  .demo-steps li.done .n{background:#123526;border-color:#1f5c40;color:var(--green)}
+  .demo-status{min-height:1.5em;color:var(--muted);font-size:.95rem;margin:0 0 6px}
+  .demo-status:empty{margin:0}
+  .demo-panel{
+    background:var(--bg-2);border:1px solid var(--border);border-radius:16px;
+    padding:22px;margin-top:16px;scroll-margin-top:calc(var(--header-h) + 14px);
+  }
+  .demo-panel[hidden]{display:none}
+  .demo-panel h3{font-size:1.12rem;display:flex;align-items:center;gap:10px}
+  .demo-panel h3 .pn{
+    display:grid;place-items:center;width:26px;height:26px;border-radius:50%;flex:none;
+    background:rgba(139,124,255,.18);color:var(--violet-2);font-size:.85rem;font-weight:800;
+  }
+  .demo-panel p{color:var(--muted);margin:0 0 14px}
+  .demo-panel .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .warn-box{
+    border:1px solid #5c4a26;background:rgba(255,196,107,.07);border-radius:12px;
+    padding:12px 16px;color:var(--amber);font-size:.92rem;margin:14px 0 0;
+  }
+  .warn-box strong{color:var(--amber)}
+  .addr-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 4px}
+  .addr-row code{
+    font-family:var(--mono);font-size:.82rem;color:var(--violet-2);background:var(--surface);
+    border:1px solid var(--border);border-radius:9px;padding:7px 11px;word-break:break-all;flex:1 1 260px;
+  }
+  .balance-line{font-size:1.55rem;font-weight:800;margin:4px 0 0}
+  .balance-line small{font-size:.95rem;color:var(--muted);font-weight:600}
+  .ok-line{color:var(--green);font-weight:700;display:flex;gap:8px;align-items:center;margin:0 0 6px}
+  .seg{display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px;gap:4px;margin:0 0 14px;flex-wrap:wrap}
+  .seg button{
+    border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:.94rem;
+    padding:8px 16px;border-radius:999px;cursor:pointer;
+  }
+  .seg button[aria-pressed="true"]{background:linear-gradient(92deg,var(--violet),#6a5cff);color:#fff}
+  .field label{display:block;font-weight:700;margin:0 0 8px}
+  .field textarea{
+    width:100%;min-height:104px;resize:vertical;background:var(--surface);color:var(--text);
+    border:1px solid var(--border);border-radius:12px;padding:13px 15px;font:inherit;font-size:1rem;
+  }
+  .field textarea::placeholder{color:var(--faint)}
+  .field .hint{color:var(--faint);font-size:.87rem;margin:7px 0 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .invoice-card{
+    background:#05080f;border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:4px 0 16px;
+  }
+  .invoice-card .ibar{
+    display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:11px 16px;
+    border-bottom:1px solid var(--border);font-family:var(--mono);font-size:.86rem;
+  }
+  .invoice-card .code402{color:var(--amber);font-weight:800}
+  .invoice-card .ep{color:var(--faint)}
+  .invoice-card pre{margin:0;padding:16px;overflow-x:auto;font-family:var(--mono);font-size:.88rem;line-height:1.7;color:#cfe3ff}
+  .invoice-card .jk{color:var(--violet-2)}
+  .invoice-card .jv{color:var(--green)}
+  .checks{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px}
+  .checks li{
+    display:flex;gap:11px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);
+    border-radius:11px;padding:11px 14px;color:var(--muted);font-size:.96rem;
+  }
+  .checks .ic{flex:none;margin-top:2px}
+  .checks li.pass .ic{color:var(--green)}
+  .checks li.fail{border-color:#5c2b38}
+  .checks li.fail .ic{color:var(--red)}
+  .checks b{color:var(--text)}
+  .refused-box{
+    border:1px solid #5c2b38;background:rgba(255,122,144,.06);border-radius:12px;padding:16px;
+    display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+  }
+  .refused-box p{margin:0;flex:1 1 260px}
+  .progress{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+  .progress li{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:.96rem}
+  .progress li .ic{flex:none;display:grid;place-items:center;width:22px;height:22px}
+  .progress li.done{color:var(--green)}
+  .progress li.doing{color:var(--text)}
+  .spinner{
+    width:16px;height:16px;border-radius:50%;flex:none;
+    border:2.5px solid var(--border);border-top-color:var(--cyan);animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .tx-line{
+    display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--surface);
+    border:1px solid #1f5c40;border-radius:12px;padding:13px 16px;margin:14px 0 0;
+  }
+  .tx-line .hash{font-family:var(--mono);font-size:.82rem;color:var(--green);word-break:break-all}
+  .answer-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;margin-top:4px;
+  }
+  .answer-card .a-label{color:var(--violet-2);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.75rem;margin:0 0 8px}
+  .answer-card .a-text{font-size:1.08rem;margin:0;white-space:pre-wrap}
+  .answer-card .a-meta{color:var(--faint);font-size:.87rem;margin:14px 0 0}
+  .error-box{
+    border:1px solid #5c2b38;background:rgba(255,122,144,.06);border-radius:12px;padding:16px;color:var(--muted);
+  }
+  .error-box strong{color:var(--red)}
+  .demo-history{margin-top:20px}
+  .demo-history h3{font-size:1.05rem}
+  .demo-note{color:var(--faint);font-size:.92rem;margin:18px 0 0;max-width:72ch}
+  .demo-note strong{color:var(--muted)}
 
   /* ---------- how it works ---------- */
   .flow{display:grid;grid-template-columns:1fr;gap:18px}
@@ -191,7 +338,7 @@
   @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .reveal,.dot.on{animation:none}
+    .reveal,.dot.on,.spinner{animation:none}
     .btn{transition:none}
   }
 </style>
@@ -205,12 +352,20 @@
       <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="7" fill="#8b7cff"/><circle cx="16" cy="16" r="13" fill="none" stroke="#57d9ff" stroke-width="2" stroke-dasharray="4 5"/></svg>
       OrbitPay Agent
     </a>
-    <nav class="main" aria-label="Main">
-      <a href="#how">How it works</a>
-      <a href="#live">Live payments</a>
-      <a href="#budget">Budget rules</a>
-      <a href="#run">Run it</a>
-      <a class="gh-link" href="https://github.com/ajfaysal/orbitpay-agent">GitHub</a>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open menu">
+      <svg id="nav-icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg id="nav-icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" hidden><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <nav class="main" id="main-nav" aria-label="Main" hidden>
+      <a href="#demo" data-nav="demo">Live demo</a>
+      <a href="#how" data-nav="how">How it works</a>
+      <a href="#live" data-nav="live">Live testnet</a>
+      <a href="#budget" data-nav="budget">Budget rules</a>
+      <a href="#run" data-nav="run">Run it yourself</a>
+      <a class="gh-btn" href="https://github.com/ajfaysal/orbitpay-agent">
+        <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
     </nav>
   </div>
 </header>
@@ -223,13 +378,13 @@
     <h1>An AI agent with its own wallet, <span class="grad">paying for answers in XLM</span></h1>
     <p class="sub">OrbitPay Agent buys API calls the way a person buys coffee — <strong>per call, automatically, within strict budget rules</strong>. The API replies “402 — pay 0.10 XLM”, the agent pays on Stellar, and the answer unlocks. No API keys. No subscriptions. No human in the loop.</p>
     <div class="cta">
-      <a class="btn primary" href="https://github.com/ajfaysal/orbitpay-agent">
+      <a class="btn primary" href="#demo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 4.5v15l13-7.5-13-7.5Z"/></svg>
+        Try the live demo
+      </a>
+      <a class="btn ghost" href="https://github.com/ajfaysal/orbitpay-agent">
         <svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
         View on GitHub
-      </a>
-      <a class="btn ghost" href="#live">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
-        See a live payment
       </a>
     </div>
     <div class="hero-stats" aria-label="Key numbers">
@@ -238,6 +393,151 @@
       <div class="stat"><div class="v">402 → pay → 200</div><div class="k">the whole flow</div></div>
       <div class="stat"><div class="v">0 keys</div><div class="k">API keys needed</div></div>
     </div>
+  </div>
+</section>
+
+<!-- LIVE DEMO -->
+<section id="demo" style="padding-top:24px">
+  <div class="wrap">
+    <p class="eyebrow">Live demo — use it right here</p>
+    <h2>Make a real payment, get a real answer</h2>
+    <p class="lede">This is the actual OrbitPay flow running in your browser: create a testnet wallet, fund it free, ask the AI, watch the 402 invoice arrive, pay in XLM, and unlock the answer. Every payment is a real Stellar testnet transaction.</p>
+
+    <div class="demo-shell" id="demo-shell">
+      <ol class="demo-steps" id="demo-steps" aria-label="Demo progress">
+        <li data-step="1"><span class="n">1</span> Wallet</li>
+        <li data-step="2"><span class="n">2</span> Fund</li>
+        <li data-step="3"><span class="n">3</span> Ask</li>
+        <li data-step="4"><span class="n">4</span> Pay</li>
+        <li data-step="5"><span class="n">5</span> Answer</li>
+      </ol>
+      <p class="demo-status" id="demo-status" aria-live="polite"></p>
+
+      <!-- Step 1: wallet -->
+      <div class="demo-panel" id="panel-wallet">
+        <h3><span class="pn">1</span> Your agent wallet</h3>
+        <div id="wallet-empty">
+          <p>Your browser will generate a fresh Stellar testnet keypair — the agent's wallet. The secret key never leaves this browser.</p>
+          <div class="row">
+            <button class="btn primary" id="btn-create-wallet" type="button">Create my agent wallet</button>
+          </div>
+          <p class="warn-box"><strong>Testnet demo wallet.</strong> The secret key is stored only in this browser's local storage so you can return to the same wallet. Testnet XLM has no real-world value — never send real funds to this address.</p>
+        </div>
+        <div id="wallet-ready" hidden>
+          <p class="ok-line" id="wallet-ok">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>
+            Wallet ready
+          </p>
+          <div class="addr-row">
+            <code id="wallet-address">—</code>
+            <button class="btn ghost small" id="btn-copy-address" type="button">Copy</button>
+            <a class="btn ghost small" id="wallet-explorer" href="#" target="_blank" rel="noopener">Stellar Expert</a>
+          </div>
+          <p class="balance-line"><span id="wallet-balance">—</span> <small>XLM (testnet)</small></p>
+          <div class="row" style="margin-top:12px">
+            <button class="btn ghost small" id="btn-refresh-balance" type="button">Refresh balance</button>
+            <button class="btn danger small" id="btn-reset-wallet" type="button">Reset wallet</button>
+          </div>
+          <p class="warn-box"><strong>Testnet demo wallet.</strong> Its secret key lives only in this browser's local storage. Never send real funds to this address.</p>
+        </div>
+      </div>
+
+      <!-- Step 2: fund -->
+      <div class="demo-panel" id="panel-fund" hidden>
+        <h3><span class="pn">2</span> Fund it free</h3>
+        <div id="fund-needed">
+          <p>The wallet exists but has no testnet XLM yet. Friendbot — Stellar's testnet faucet — will send <strong>10,000 testnet XLM</strong> for free.</p>
+          <div class="row">
+            <button class="btn primary" id="btn-fund" type="button">Fund with Friendbot</button>
+            <span id="fund-status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div id="fund-done" hidden>
+          <p class="ok-line">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>
+            Funded — your agent can spend now.
+          </p>
+          <p style="margin:0">Balance: <strong id="fund-balance">—</strong> XLM (testnet). AI calls cost 0.05–0.10 XLM each.</p>
+        </div>
+      </div>
+
+      <!-- Step 3: ask -->
+      <div class="demo-panel" id="panel-ask" hidden>
+        <h3><span class="pn">3</span> Ask the AI</h3>
+        <p>Pick a service, write your text, and request an invoice. The API answers with HTTP 402 — payment first, answer second.</p>
+        <div class="seg" role="group" aria-label="Choose a service">
+          <button type="button" id="mode-ask" aria-pressed="true">Ask · 0.05 XLM</button>
+          <button type="button" id="mode-summarize" aria-pressed="false">Summarize · 0.10 XLM</button>
+        </div>
+        <div class="field">
+          <label for="ask-input" id="ask-label">Your question</label>
+          <textarea id="ask-input" maxlength="4000" placeholder="e.g. Why do micropayments suit AI agents?">Why do micropayments suit AI agents?</textarea>
+          <p class="hint"><span id="ask-hint">Ask costs 0.05 XLM per call.</span><span id="ask-count">0 / 4000</span></p>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" id="btn-invoice" type="button">Request invoice (HTTP 402)</button>
+          <button class="btn danger" id="btn-overcap" type="button">Try an over-cap invoice (2.00 XLM)</button>
+        </div>
+      </div>
+
+      <!-- Step 4: pay -->
+      <div class="demo-panel" id="panel-pay" hidden>
+        <h3><span class="pn">4</span> Invoice &amp; payment</h3>
+        <div class="invoice-card" aria-label="HTTP 402 invoice">
+          <div class="ibar"><span class="code402">HTTP/1.1 402 Payment Required</span><span class="ep" id="invoice-endpoint">POST /api/ask</span></div>
+          <pre id="invoice-json"></pre>
+        </div>
+        <ul class="checks" id="budget-checks" aria-label="Budget checks"></ul>
+        <div id="pay-area">
+          <div class="row">
+            <button class="btn primary" id="btn-pay" type="button">Pay &amp; get answer</button>
+            <span style="color:var(--faint);font-size:.9rem">Signed in your browser · submitted to Stellar testnet</span>
+          </div>
+        </div>
+        <div id="refused-area" hidden>
+          <div class="refused-box">
+            <p id="refused-reason"></p>
+            <span class="stamp">REFUSED</span>
+          </div>
+          <p style="margin-top:12px">No transaction was sent. The agent refuses invoices that break its rules — exactly as the real agent does. <button class="btn ghost small" id="btn-try-again" type="button">Back to step 3</button></p>
+        </div>
+        <ul class="progress" id="pay-progress" aria-live="polite"></ul>
+        <div class="tx-line" id="tx-line" hidden>
+          <span style="font-weight:800;color:var(--green)" id="tx-line-label">Transaction submitted</span>
+          <span class="hash" id="tx-hash"></span>
+          <a id="tx-explorer" href="#" target="_blank" rel="noopener" style="font-weight:700">View on Stellar Expert</a>
+        </div>
+      </div>
+
+      <!-- Step 5: answer -->
+      <div class="demo-panel" id="panel-answer" hidden>
+        <h3><span class="pn">5</span> Answer unlocked</h3>
+        <div id="answer-loading" hidden>
+          <p style="display:flex;gap:10px;align-items:center;margin:0"><span class="spinner" aria-hidden="true"></span> Payment verified — asking the AI…</p>
+        </div>
+        <div class="answer-card" id="answer-card" hidden>
+          <p class="a-label" id="answer-label">Answer</p>
+          <p class="a-text" id="answer-text"></p>
+          <p class="a-meta" id="answer-meta"></p>
+        </div>
+        <div class="error-box" id="answer-error" hidden>
+          <p style="margin:0 0 12px"><strong>The AI routes are unavailable right now.</strong> Your payment is already made and verified — retrying the answer costs nothing and will not pay again.</p>
+          <button class="btn primary small" id="btn-retry-answer" type="button">Retry answer (payment already made)</button>
+        </div>
+        <div class="row" style="margin-top:16px" id="answer-actions" hidden>
+          <button class="btn primary" id="btn-ask-another" type="button">Ask another</button>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="demo-history" id="demo-history" hidden>
+        <h3>Your payments <span style="color:var(--faint);font-weight:600;font-size:.9rem">(live from Horizon)</span></h3>
+        <ul class="pay-list" id="my-pay-list" aria-live="polite"></ul>
+        <p class="live-note" id="my-pay-empty">No payments yet — your paid calls will appear here with their transaction links.</p>
+      </div>
+    </div>
+
+    <p class="demo-note"><strong>Live demo on Stellar testnet</strong> — testnet XLM has no real-world value. In production the API server verifies payments; this page performs the same Horizon verification in your browser (successful transaction, memo matches the invoice, payment covers the amount, each hash redeemed once). Payments go to the demo API wallet <span style="font-family:var(--mono);font-size:.85em">GBAQSZAFUX6I3FJCF2K53VINPMN7UBKSY6VXBHVZN7XPL2ROIZVVOBWZ</span>.</p>
   </div>
 </section>
 
@@ -348,7 +648,7 @@
     <div class="refusal" role="img" aria-label="Example: an invoice for 2.00 XLM is refused because it exceeds the 0.50 XLM per-call cap. No transaction is sent.">
       <span class="invoice">Invoice: <b>2.00 XLM</b> · memo inv_9f31… · per-call cap <b>0.50 XLM</b></span>
       <span class="stamp">REFUSED</span>
-      <p>The agent logs the refusal with its reason and sends nothing. The same protection stops a reused transaction hash (HTTP 409) and payments to the wrong destination.</p>
+      <p>The agent logs the refusal with its reason and sends nothing. The same protection stops a reused transaction hash (HTTP 409) and payments to the wrong destination. Try it yourself in the <a href="#demo">live demo</a> — the over-cap button runs this exact check.</p>
     </div>
   </div>
 </section>
@@ -391,7 +691,7 @@
   <div class="wrap">
     <p class="eyebrow">Honest limits</p>
     <h2 style="font-size:1.4rem">What this is — and is not</h2>
-    <p>OrbitPay Agent runs on <strong>Stellar testnet only</strong>; testnet XLM has no real-world value. It is a <strong>single-node demo</strong>: invoices live in memory and redemptions in a local JSON ledger, which is right-sized for showing the flow, not for running a production payment service. The AI answers come from free public endpoints with per-IP quotas; if every route is unavailable, the API returns 502 and the payment proof stays valid for a retry — money is never taken for an answer that did not arrive.</p>
+    <p>OrbitPay Agent runs on <strong>Stellar testnet only</strong>; testnet XLM has no real-world value. It is a <strong>single-node demo</strong>: invoices live in memory and redemptions in a local JSON ledger, which is right-sized for showing the flow, not for running a production payment service. The AI answers come from free public endpoints with per-IP quotas; if every route is unavailable, the API returns 502 and the payment proof stays valid for a retry — money is never taken for an answer that did not arrive. The live demo on this page keeps its wallet in your browser's local storage and performs the same payment verification the server does, in-page.</p>
   </div>
 </section>
 </main>
@@ -410,6 +710,63 @@
 <script>
 (function(){
   "use strict";
+  /* ---------- navigation ---------- */
+  var toggle = document.getElementById("nav-toggle");
+  var nav = document.getElementById("main-nav");
+  var iconOpen = document.getElementById("nav-icon-open");
+  var iconClose = document.getElementById("nav-icon-close");
+  var mq = window.matchMedia("(max-width: 820px)");
+
+  function setMenu(open){
+    nav.hidden = !open;
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    iconOpen.toggleAttribute("hidden", open);
+    iconClose.toggleAttribute("hidden", !open);
+  }
+  function syncToViewport(){
+    if (mq.matches) { setMenu(false); }
+    else { nav.hidden = false; toggle.setAttribute("aria-expanded","false"); iconOpen.removeAttribute("hidden"); iconClose.setAttribute("hidden",""); }
+  }
+  toggle.addEventListener("click", function(){ setMenu(nav.hidden); });
+  nav.addEventListener("click", function(e){
+    if (e.target.closest("a") && mq.matches) setMenu(false);
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && mq.matches && !nav.hidden){ setMenu(false); toggle.focus(); }
+  });
+  document.addEventListener("click", function(e){
+    if (mq.matches && !nav.hidden && !e.target.closest("header.site")) setMenu(false);
+  });
+  if (mq.addEventListener) mq.addEventListener("change", syncToViewport);
+  syncToViewport();
+
+  /* ---------- active section highlight ---------- */
+  var links = {};
+  nav.querySelectorAll("a[data-nav]").forEach(function(a){ links[a.getAttribute("data-nav")] = a; });
+  function setActive(id){
+    Object.keys(links).forEach(function(k){
+      var on = k === id;
+      links[k].classList.toggle("active", on);
+      if (on) links[k].setAttribute("aria-current","true"); else links[k].removeAttribute("aria-current");
+    });
+  }
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting) setActive(en.target.id); });
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    ["demo","how","live","budget","run"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+  }
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- live testnet panel (demo agent account) ---------- */
   var HORIZON = "https://horizon-testnet.stellar.org";
   var AGENT = "GDAILB7KCGNOJMDKJX4OIVVKKZ427WK6WDBW2AY6GXEUCLPWQMWBBVUJ";
   var SERVER = "GBAQSZAFUX6I3FJCF2K53VINPMN7UBKSY6VXBHVZN7XPL2ROIZVVOBWZ";
@@ -492,6 +849,685 @@
         status.textContent = "Live data unavailable — showing verified snapshot";
       }
     });
+})();
+</script>
+
+<script src="assets/stellar-sdk.min.js"></script>
+
+<script>
+(function(){
+  "use strict";
+  /* ================= OrbitPay live demo =================
+     Runs the real OrbitPay flow in the browser on Stellar testnet:
+     wallet -> Friendbot -> 402 invoice -> budget checks -> pay ->
+     Horizon verification (same checks as the API server) -> AI answer.
+     The wallet secret is kept only in localStorage (testnet demo). */
+  var HORIZON_URL = "https://horizon-testnet.stellar.org";
+  var FRIENDBOT_URL = "https://friendbot.stellar.org";
+  var SERVER_ACCOUNT = "GBAQSZAFUX6I3FJCF2K53VINPMN7UBKSY6VXBHVZN7XPL2ROIZVVOBWZ";
+  var EXPLORER_TX = "https://stellar.expert/explorer/testnet/tx/";
+  var EXPLORER_ACCT = "https://stellar.expert/explorer/testnet/account/";
+  var PRICES = { ask: "0.05", summarize: "0.10" };
+  var PER_CALL_CAP = "0.50";
+  var DAILY_BUDGET = "5";
+  var OVH_MODELS = ["Qwen3.8-27B","laguna-xs-2.1","nemotron3-nano-30b","gpt-oss-20b","Mistral-Small-3.2-24B-Instruct-2506","gemma-4-26b-a4b"];
+  var LS_SECRET = "orbitpay.secret";
+  var LS_SPENT = "orbitpay.spent";
+  var LS_REDEEMED = "orbitpay.redeemed";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var statusEl = $("demo-status");
+  var SDK_OK = typeof window.StellarSdk !== "undefined";
+  var horizon = SDK_OK ? new StellarSdk.Horizon.Server(HORIZON_URL) : null;
+
+  var state = {
+    keypair: null,
+    publicKey: null,
+    balance: null,       // string XLM or null = account does not exist
+    mode: "ask",
+    invoice: null,       // {id, amount, destination, endpoint, prompt, label}
+    paidTx: null,        // {hash, invoice}
+    busy: false
+  };
+
+  /* ---------- small helpers ---------- */
+  function announce(msg){ statusEl.textContent = msg || ""; }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function fmtBalance(a){
+    var n = parseFloat(a);
+    if (isNaN(n)) return String(a);
+    return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  function fmtAmount(a){
+    var n = parseFloat(a);
+    if (isNaN(n)) return String(a);
+    return n.toFixed(7).replace(/0+$/,"").replace(/\.$/,".0");
+  }
+  function fmtWhen(iso){
+    var d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return d.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) + " UTC";
+  }
+  var STROOPS = 10000000n;
+  function toStroops(xlm){
+    var parts = String(xlm).split(".");
+    var whole = parts[0] || "0";
+    var frac = ((parts[1] || "") + "0000000").slice(0,7);
+    return BigInt(whole) * STROOPS + BigInt(frac || "0");
+  }
+  function fromStroops(s){
+    s = BigInt(s);
+    var whole = s / STROOPS;
+    var frac = (s % STROOPS).toString().padStart(7,"0").replace(/0+$/,"");
+    return frac ? whole + "." + frac : String(whole);
+  }
+  function getJSON(url){
+    return fetch(url, { headers: { "Accept": "application/json" } }).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+  function shortAddr(a){ return a ? a.slice(0,6) + "…" + a.slice(-4) : ""; }
+  function randomInvoiceId(){
+    var bytes = new Uint8Array(6);
+    crypto.getRandomValues(bytes);
+    var hex = Array.from(bytes).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
+    return "inv_" + hex;
+  }
+
+  /* ---------- storage: spent today + redeemed hashes ---------- */
+  function todayKey(){ return new Date().toISOString().slice(0,10); }
+  function spentTodayStroops(){
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_SPENT) || "{}");
+      if (raw.date !== todayKey()) return 0n;
+      return BigInt(raw.stroops || "0");
+    } catch(e){ return 0n; }
+  }
+  function addSpent(stroops){
+    var next = spentTodayStroops() + BigInt(stroops);
+    localStorage.setItem(LS_SPENT, JSON.stringify({ date: todayKey(), stroops: next.toString() }));
+  }
+  function redeemedSet(){
+    try { return new Set(JSON.parse(localStorage.getItem(LS_REDEEMED) || "[]")); }
+    catch(e){ return new Set(); }
+  }
+  function markRedeemed(hash){
+    var s = redeemedSet(); s.add(hash);
+    localStorage.setItem(LS_REDEEMED, JSON.stringify(Array.from(s)));
+  }
+
+  /* ---------- step indicator ---------- */
+  function setStep(current, doneThrough){
+    document.querySelectorAll("#demo-steps li").forEach(function(li){
+      var n = parseInt(li.getAttribute("data-step"), 10);
+      li.classList.toggle("done", n <= doneThrough);
+      li.classList.toggle("current", n === current);
+      var num = li.querySelector(".n");
+      num.textContent = n <= doneThrough ? "✓" : String(n);
+    });
+  }
+
+  /* ---------- budget rules (mirror agent/budget.js) ---------- */
+  function budgetChecks(amountXlm, destination){
+    var amount = toStroops(amountXlm);
+    var spent = spentTodayStroops();
+    var checks = [];
+    checks.push({
+      label: "Destination on allowlist",
+      pass: destination === SERVER_ACCOUNT,
+      detail: destination === SERVER_ACCOUNT
+        ? "Pays the demo API wallet " + shortAddr(SERVER_ACCOUNT) + "."
+        : "Destination " + shortAddr(destination) + " is not on the agent allowlist."
+    });
+    checks.push({
+      label: "Per-call cap " + PER_CALL_CAP + " XLM",
+      pass: amount > 0n && amount <= toStroops(PER_CALL_CAP),
+      detail: amount <= toStroops(PER_CALL_CAP)
+        ? "Invoice is " + amountXlm + " XLM — within the cap."
+        : "Invoice amount " + amountXlm + " XLM exceeds the per-call cap of " + PER_CALL_CAP + " XLM."
+    });
+    checks.push({
+      label: "Daily budget " + DAILY_BUDGET + " XLM",
+      pass: spent + amount <= toStroops(DAILY_BUDGET),
+      detail: "Spent today: " + fromStroops(spent) + " XLM · after this call: " + fromStroops(spent + amount) + " XLM."
+    });
+    return checks;
+  }
+
+  /* ---------- Horizon reads ---------- */
+  function fetchBalance(pub){
+    return fetch(HORIZON_URL + "/accounts/" + pub, { headers: { "Accept": "application/json" } })
+      .then(function(r){
+        if (r.status === 404) return null;
+        if (!r.ok) throw new Error("Horizon HTTP " + r.status);
+        return r.json();
+      })
+      .then(function(d){
+        if (!d) return null;
+        var nat = (d.balances || []).filter(function(b){ return b.asset_type === "native"; })[0];
+        return nat ? nat.balance : "0";
+      });
+  }
+  function refreshBalance(){
+    if (!state.publicKey) return Promise.resolve(null);
+    return fetchBalance(state.publicKey).then(function(bal){
+      state.balance = bal;
+      renderWalletBalance();
+      return bal;
+    }).catch(function(){ return state.balance; });
+  }
+  function renderWalletBalance(){
+    var txt = state.balance === null ? "0.00" : fmtBalance(state.balance);
+    $("wallet-balance").textContent = txt;
+    $("fund-balance").textContent = txt;
+  }
+
+  /* ---------- wallet ---------- */
+  function renderWallet(){
+    var has = !!state.keypair;
+    $("wallet-empty").hidden = has;
+    $("wallet-ready").hidden = !has;
+    $("panel-fund").hidden = !has;
+    $("demo-history").hidden = !has;
+    if (has){
+      $("wallet-address").textContent = state.publicKey;
+      $("wallet-explorer").href = EXPLORER_ACCT + state.publicKey;
+      renderWalletBalance();
+    }
+  }
+  function renderFundState(){
+    var funded = state.balance !== null && parseFloat(state.balance) > 0;
+    $("fund-needed").hidden = funded;
+    $("fund-done").hidden = !funded;
+    $("panel-ask").hidden = !funded;
+    if (!state.keypair) setStep(1, 0);
+    else if (!funded) setStep(2, 1);
+    else if (!state.invoice) setStep(3, 2);
+  }
+  function createWallet(){
+    if (!SDK_OK) return;
+    var kp = StellarSdk.Keypair.random();
+    localStorage.setItem(LS_SECRET, kp.secret());
+    state.keypair = kp;
+    state.publicKey = kp.publicKey();
+    state.balance = null;
+    renderWallet();
+    renderFundState();
+    announce("Wallet created. Now fund it with Friendbot — it's free.");
+    refreshBalance().then(renderFundState);
+    loadHistory();
+  }
+  function resetWallet(){
+    if (!confirm("Reset this demo wallet? The current testnet wallet and its local spending record will be forgotten in this browser.")) return;
+    localStorage.removeItem(LS_SECRET);
+    localStorage.removeItem(LS_SPENT);
+    localStorage.removeItem(LS_REDEEMED);
+    state.keypair = null; state.publicKey = null; state.balance = null;
+    state.invoice = null; state.paidTx = null;
+    $("panel-pay").hidden = true;
+    $("panel-answer").hidden = true;
+    renderWallet();
+    renderFundState();
+    announce("Wallet reset. Create a fresh one to start again.");
+  }
+
+  /* ---------- Friendbot funding ---------- */
+  function fundWallet(){
+    if (state.busy || !state.publicKey) return;
+    state.busy = true;
+    var btn = $("btn-fund");
+    btn.disabled = true;
+    $("fund-status").textContent = "Asking Friendbot…";
+    var pub = state.publicKey;
+    var attempt = 0;
+    function tryOnce(){
+      attempt += 1;
+      return fetch(FRIENDBOT_URL + "/?addr=" + encodeURIComponent(pub)).then(function(res){
+        if (res.ok) return "funded";
+        return res.text().catch(function(){ return ""; }).then(function(body){
+          if (body.indexOf("already") !== -1 || body.indexOf("op_already_exists") !== -1) return "already";
+          throw new Error("Friendbot HTTP " + res.status);
+        });
+      }).catch(function(err){
+        if (attempt >= 4) throw err;
+        $("fund-status").textContent = "Friendbot is busy — retrying (" + attempt + "/4)…";
+        return sleep(1500 * attempt).then(tryOnce);
+      });
+    }
+    tryOnce().then(function(){
+      $("fund-status").textContent = "Funding sent — confirming balance…";
+      var polls = 0;
+      (function poll(){
+        polls += 1;
+        refreshBalance().then(function(bal){
+          if (bal !== null && parseFloat(bal) > 0){
+            state.busy = false;
+            btn.disabled = false;
+            $("fund-status").textContent = "";
+            renderFundState();
+            announce("Funded with " + fmtBalance(bal) + " testnet XLM. Ask the AI something.");
+            loadHistory();
+            return;
+          }
+          if (polls >= 15){
+            state.busy = false;
+            btn.disabled = false;
+            $("fund-status").textContent = "Funding is taking a while — press Refresh balance in step 1.";
+            return;
+          }
+          setTimeout(poll, 2000);
+        });
+      })();
+    }).catch(function(){
+      state.busy = false;
+      btn.disabled = false;
+      $("fund-status").textContent = "Friendbot could not fund right now (it rate-limits). Wait a few seconds and try again.";
+    });
+  }
+
+  /* ---------- ask / invoice ---------- */
+  function setMode(mode){
+    state.mode = mode;
+    $("mode-ask").setAttribute("aria-pressed", mode === "ask" ? "true" : "false");
+    $("mode-summarize").setAttribute("aria-pressed", mode === "summarize" ? "true" : "false");
+    var input = $("ask-input");
+    if (mode === "ask"){
+      $("ask-label").textContent = "Your question";
+      input.placeholder = "e.g. Why do micropayments suit AI agents?";
+      if (input.value.indexOf("Stellar is a blockchain") === 0) input.value = "Why do micropayments suit AI agents?";
+      $("ask-hint").textContent = "Ask costs 0.05 XLM per call.";
+    } else {
+      $("ask-label").textContent = "Text to summarize";
+      input.placeholder = "Paste a paragraph to summarize…";
+      if (input.value === "Why do micropayments suit AI agents?") input.value = "Stellar is a blockchain network designed for fast, low-cost payments. Transactions settle in about five seconds and cost a fraction of a cent, which makes small payments practical. Its native asset is XLM, and the network is built for sending money across borders as easily as email.";
+      $("ask-hint").textContent = "Summarize costs 0.10 XLM per call.";
+    }
+    updateCount();
+  }
+  function updateCount(){
+    $("ask-count").textContent = $("ask-input").value.length + " / 4000";
+  }
+  function buildPrompt(){
+    var text = $("ask-input").value.trim();
+    if (state.mode === "summarize") return "Summarize the following text in 2-3 sentences. Reply in plain text only, no markdown:\n\n" + text;
+    return "Answer concisely in plain text (a short paragraph or a few short lines; no markdown headings, bold, or tables).\n\nQuestion: " + text;
+  }
+  function issueInvoice(amountXlm){
+    var text = $("ask-input").value.trim();
+    if (!text){
+      announce("Write a question or text first.");
+      $("ask-input").focus();
+      return;
+    }
+    var endpoint = state.mode === "summarize" ? "/api/summarize" : "/api/ask";
+    state.invoice = {
+      id: randomInvoiceId(),
+      amount: amountXlm,
+      destination: SERVER_ACCOUNT,
+      endpoint: endpoint,
+      prompt: buildPrompt(),
+      label: state.mode === "summarize" ? "Summary" : "Answer"
+    };
+    state.paidTx = null;
+    renderInvoice();
+    $("panel-pay").hidden = false;
+    $("panel-answer").hidden = true;
+    setStep(4, 3);
+    $("panel-pay").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function renderInvoice(){
+    var inv = state.invoice;
+    $("invoice-endpoint").textContent = "POST " + inv.endpoint;
+    var json = [
+      '{',
+      '  <span class="jk">"error"</span>: <span class="jv">"payment_required"</span>,',
+      '  <span class="jk">"invoice"</span>: {',
+      '    <span class="jk">"id"</span>: <span class="jv">"' + inv.id + '"</span>,',
+      '    <span class="jk">"amount"</span>: <span class="jv">"' + inv.amount + '"</span>,',
+      '    <span class="jk">"asset"</span>: <span class="jv">"XLM"</span>,',
+      '    <span class="jk">"destination"</span>: <span class="jv">"' + inv.destination + '"</span>,',
+      '    <span class="jk">"memo"</span>: <span class="jv">"' + inv.id + '"</span>,',
+      '    <span class="jk">"network"</span>: <span class="jv">"stellar-testnet"</span>',
+      '  }',
+      '}'
+    ].join("\n");
+    $("invoice-json").innerHTML = json;
+
+    var checks = budgetChecks(inv.amount, inv.destination);
+    var list = $("budget-checks");
+    list.innerHTML = "";
+    var allPass = true;
+    checks.forEach(function(c){
+      if (!c.pass) allPass = false;
+      var li = document.createElement("li");
+      li.className = c.pass ? "pass" : "fail";
+      var icon = c.pass
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      li.innerHTML = '<span class="ic">' + icon + '</span><span><b>' + c.label + '</b> — ' + c.detail + '</span>';
+      list.appendChild(li);
+    });
+
+    $("pay-progress").innerHTML = "";
+    $("tx-line").hidden = true;
+    $("tx-line-label").textContent = "Transaction submitted";
+    if (allPass){
+      $("pay-area").hidden = false;
+      $("refused-area").hidden = true;
+      $("btn-pay").disabled = false;
+      $("btn-pay").textContent = "Pay " + inv.amount + " XLM & get answer";
+      announce("Invoice received. All budget checks pass — ready to pay.");
+    } else {
+      $("pay-area").hidden = true;
+      $("refused-area").hidden = false;
+      var failed = checks.filter(function(c){ return !c.pass; })[0];
+      $("refused-reason").textContent = "The agent refuses this invoice: " + failed.detail;
+      announce("Invoice refused by the budget rules. No payment was sent.");
+    }
+  }
+
+  /* ---------- payment ---------- */
+  function progressStep(id, text, stateName){
+    var list = $("pay-progress");
+    var li = document.getElementById("prog-" + id);
+    if (!li){
+      li = document.createElement("li");
+      li.id = "prog-" + id;
+      list.appendChild(li);
+    }
+    li.className = stateName || "";
+    var icon = stateName === "done"
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>'
+      : stateName === "fail"
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+        : '<span class="spinner" aria-hidden="true"></span>';
+    li.innerHTML = '<span class="ic">' + icon + '</span><span>' + text + '</span>';
+  }
+  function submitPayment(){
+    var inv = state.invoice;
+    return horizon.loadAccount(state.publicKey).then(function(account){
+      var tx = new StellarSdk.TransactionBuilder(account, {
+        fee: StellarSdk.BASE_FEE,
+        networkPassphrase: StellarSdk.Networks.TESTNET
+      })
+        .addOperation(StellarSdk.Operation.payment({
+          destination: inv.destination,
+          asset: StellarSdk.Asset.native(),
+          amount: String(inv.amount)
+        }))
+        .addMemo(StellarSdk.Memo.text(inv.id))
+        .setTimeout(120)
+        .build();
+      tx.sign(state.keypair);
+      // Submit the signed envelope directly: the SDK's fetch client labels
+      // this POST text/plain, which Horizon rejects with 415. Horizon wants
+      // application/x-www-form-urlencoded, so send it explicitly.
+      var xdr = tx.toEnvelope().toXDR("base64");
+      return fetch(HORIZON_URL + "/transactions", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "tx=" + encodeURIComponent(xdr)
+      }).then(function(res){
+        return res.json().catch(function(){ return {}; }).then(function(data){
+          if (data && data.hash) return data.hash;
+          var err = new Error("Horizon HTTP " + res.status);
+          err.resultCodes = data && data.extras && data.extras.result_codes;
+          err.horizonDetail = data && data.detail;
+          throw err;
+        });
+      });
+    });
+  }
+  function paymentErrorText(err){
+    var codes = err && err.resultCodes;
+    if (codes){
+      var txCode = codes.transaction || "";
+      var opCodes = (codes.operations || []).join(", ");
+      if (txCode === "tx_bad_seq") return "Sequence number was stale — press Pay again and the agent will reload the account.";
+      if (opCodes.indexOf("op_underfunded") !== -1) return "Not enough XLM for this payment plus the network fee. Fund the wallet again (step 2).";
+      return "Horizon rejected the transaction (" + txCode + (opCodes ? " / " + opCodes : "") + "). No payment was made.";
+    }
+    return "The payment could not be submitted (" + (err && err.message ? err.message : "network error") + "). No payment was made.";
+  }
+  function verifyPayment(txHash, invoice){
+    // Same checks as the API server (server/payment-gate.js), done in-page.
+    if (redeemedSet().has(txHash)) return Promise.resolve({ ok: false, detail: "This transaction hash has already been redeemed." });
+    var attempts = 0;
+    function poll(){
+      attempts += 1;
+      return fetch(HORIZON_URL + "/transactions/" + txHash, { headers: { "Accept": "application/json" } })
+        .then(function(r){
+          if (r.status === 404) return null;
+          if (!r.ok) throw new Error("Horizon HTTP " + r.status);
+          return r.json();
+        })
+        .then(function(tx){
+          if (!tx){
+            if (attempts >= 15) return { ok: false, detail: "Horizon does not know this transaction yet." };
+            return sleep(2000).then(poll);
+          }
+          if (!tx.successful) return { ok: false, detail: "Transaction was not successful on-chain." };
+          if (tx.memo_type !== "text" || tx.memo !== invoice.id) return { ok: false, detail: "Memo does not match the invoice." };
+          return getJSON(HORIZON_URL + "/transactions/" + txHash + "/operations?limit=100").then(function(ops){
+            var covering = (ops._embedded.records || []).filter(function(op){
+              return op.type === "payment" && op.asset_type === "native" && op.to === invoice.destination && toStroops(op.amount) >= toStroops(invoice.amount);
+            })[0];
+            if (!covering) return { ok: false, detail: "No payment of at least " + invoice.amount + " XLM to the API wallet in this transaction." };
+            return { ok: true };
+          });
+        });
+    }
+    return poll();
+  }
+  function pay(){
+    if (state.busy || !state.invoice) return;
+    state.busy = true;
+    $("btn-pay").disabled = true;
+    $("pay-progress").innerHTML = "";
+    progressStep("build", "Building and signing the payment…", "doing");
+    submitPayment().then(function(hash){
+      progressStep("build", "Payment signed and submitted.", "done");
+      progressStep("verify", "Verifying the payment on Horizon (successful · memo · amount)…", "doing");
+      $("tx-hash").textContent = hash;
+      $("tx-explorer").href = EXPLORER_TX + hash;
+      $("tx-line").hidden = false;
+      return verifyPayment(hash, state.invoice).then(function(v){
+        if (!v.ok) throw new Error(v.detail);
+        progressStep("verify", "Payment verified on Horizon — memo matches, amount covers the invoice.", "done");
+        $("tx-line-label").textContent = "Paid & verified";
+        markRedeemed(hash);
+        addSpent(toStroops(state.invoice.amount));
+        state.paidTx = { hash: hash, invoice: state.invoice };
+        setStep(5, 4);
+        announce("Payment verified. Getting your answer…");
+        return refreshBalance().then(function(){ loadHistory(); return getAnswer(); });
+      });
+    }).catch(function(err){
+      progressStep("verify", paymentErrorText(err), "fail");
+      announce("Payment did not go through. " + paymentErrorText(err));
+      $("btn-pay").disabled = false;
+    }).then(function(){
+      state.busy = false;
+    });
+  }
+
+  /* ---------- AI answer ---------- */
+  function fetchWithTimeout(url, options, ms){
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, ms);
+    options = options || {};
+    options.signal = ctrl.signal;
+    return fetch(url, options).then(function(r){ clearTimeout(timer); return r; }, function(e){ clearTimeout(timer); throw e; });
+  }
+  function askOvh(model, prompt){
+    return fetchWithTimeout("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: model, messages: [{ role: "user", content: prompt }], max_tokens: 600 })
+    }, 30000).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(data){
+        var content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        if (r.ok && content && content.trim()) return { text: content.trim(), source: model + " (OVHcloud)" };
+        throw new Error("OVH " + model + " HTTP " + r.status);
+      });
+    });
+  }
+  function askPollinations(prompt){
+    var url = "https://text.pollinations.ai/" + encodeURIComponent(prompt) + "?model=openai-fast";
+    return fetchWithTimeout(url, {}, 45000).then(function(r){
+      return r.text().then(function(text){
+        var t = (text || "").trim();
+        if (!r.ok || !t || t.charAt(0) === "{" || t.indexOf("Free limit reached") !== -1) throw new Error("Pollinations unavailable");
+        return { text: t, source: "openai-fast (Pollinations)" };
+      });
+    });
+  }
+  function askAi(prompt){
+    var chain = Promise.reject(new Error("start"));
+    OVH_MODELS.forEach(function(model){
+      chain = chain.catch(function(){ return askOvh(model, prompt); });
+    });
+    return chain.catch(function(){ return askPollinations(prompt); });
+  }
+  function cleanAnswer(text){
+    // Light markdown cleanup so answers read as clean plain text.
+    return text
+      .split("\n")
+      .filter(function(line){ return !/^\s*\|?[\s:|-]+\|?\s*$/.test(line) || /[a-zA-Z0-9]/.test(line.replace(/[|\s:=-]/g, "")); })
+      .map(function(line){
+        var t = line.replace(/^#{1,6}\s+/, "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*\n]+)\*/g, "$1").replace(/`([^`]+)`/g, "$1");
+        if (/^\s*\|/.test(t)) t = t.replace(/^\s*\|\s*/, "").replace(/\s*\|\s*$/, "").replace(/\s*\|\s*/g, " · ");
+        return t;
+      })
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+  function getAnswer(){
+    var paid = state.paidTx;
+    if (!paid) return Promise.resolve();
+    $("panel-answer").hidden = false;
+    $("answer-loading").hidden = false;
+    $("answer-card").hidden = true;
+    $("answer-error").hidden = true;
+    $("answer-actions").hidden = true;
+    $("panel-answer").scrollIntoView({ behavior: "smooth", block: "start" });
+    return askAi(paid.invoice.prompt).then(function(res){
+      $("answer-loading").hidden = true;
+      $("answer-label").textContent = paid.invoice.label;
+      $("answer-text").textContent = cleanAnswer(res.text);
+      $("answer-meta").textContent = "Answered by " + res.source + " · paid " + paid.invoice.amount + " XLM · tx " + paid.hash.slice(0,12) + "…";
+      $("answer-card").hidden = false;
+      $("answer-actions").hidden = false;
+      setStep(5, 5);
+      announce("Answer delivered. Payment tx " + paid.hash.slice(0,12) + "… is on Stellar testnet.");
+    }).catch(function(){
+      $("answer-loading").hidden = true;
+      $("answer-error").hidden = false;
+      announce("The AI routes are unavailable right now. Your payment is safe — retry the answer for free.");
+    });
+  }
+
+  /* ---------- history ---------- */
+  function loadHistory(){
+    if (!state.publicKey) return;
+    getJSON(HORIZON_URL + "/accounts/" + state.publicKey + "/payments?order=desc&limit=20").then(function(d){
+      var recs = ((d._embedded || {}).records || []).filter(function(r){
+        return r.type === "payment" && r.asset_type === "native" && r.from === state.publicKey;
+      }).slice(0, 8);
+      var list = $("my-pay-list");
+      list.innerHTML = "";
+      $("my-pay-empty").hidden = recs.length > 0;
+      return Promise.all(recs.map(function(r){
+        return getJSON(HORIZON_URL + "/transactions/" + r.transaction_hash).then(function(tx){ r.memo = tx.memo || ""; return r; }).catch(function(){ r.memo = ""; return r; });
+      })).then(function(withMemos){
+        withMemos.forEach(function(p){
+          var li = document.createElement("li");
+          li.className = "pay";
+          li.innerHTML = '<span class="amt">' + fmtAmount(p.amount) + ' XLM</span>' +
+            '<span class="memo">' + (p.memo ? "memo " + p.memo : "payment") + '</span>' +
+            '<span class="when">' + fmtWhen(p.created_at) + '</span>' +
+            '<a class="tx" href="' + EXPLORER_TX + p.transaction_hash + '" target="_blank" rel="noopener">View transaction</a>';
+          list.appendChild(li);
+        });
+      });
+    }).catch(function(){ /* history is best-effort */ });
+  }
+
+  /* ---------- wiring ---------- */
+  function init(){
+    if (!SDK_OK){
+      announce("The Stellar SDK could not load, so the demo cannot start. Check your connection and reload.");
+      $("btn-create-wallet").disabled = true;
+      return;
+    }
+    var secret = localStorage.getItem(LS_SECRET);
+    if (secret){
+      try {
+        state.keypair = StellarSdk.Keypair.fromSecret(secret);
+        state.publicKey = state.keypair.publicKey();
+      } catch(e){
+        localStorage.removeItem(LS_SECRET);
+      }
+    }
+    renderWallet();
+    renderFundState();
+    if (state.keypair){
+      refreshBalance().then(function(){
+        renderFundState();
+        if (state.balance !== null && parseFloat(state.balance) > 0) announce("Welcome back — your agent wallet is funded. Ask the AI something.");
+      });
+      loadHistory();
+    } else {
+      announce("Start by creating your agent wallet — it takes one click.");
+    }
+    updateCount();
+  }
+
+  $("btn-create-wallet").addEventListener("click", createWallet);
+  $("btn-reset-wallet").addEventListener("click", resetWallet);
+  $("btn-fund").addEventListener("click", fundWallet);
+  $("btn-refresh-balance").addEventListener("click", function(){
+    refreshBalance().then(function(bal){
+      renderFundState();
+      announce(bal === null ? "Account not on the network yet — fund it with Friendbot." : "Balance: " + fmtBalance(bal) + " XLM.");
+    });
+  });
+  $("btn-copy-address").addEventListener("click", function(){
+    if (!state.publicKey) return;
+    var done = function(){ announce("Wallet address copied."); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(state.publicKey).then(done).catch(function(){ announce("Copy failed — the address is shown above."); });
+    } else {
+      announce("Copy is unavailable here — the address is shown above.");
+    }
+  });
+  $("mode-ask").addEventListener("click", function(){ setMode("ask"); });
+  $("mode-summarize").addEventListener("click", function(){ setMode("summarize"); });
+  $("ask-input").addEventListener("input", updateCount);
+  $("btn-invoice").addEventListener("click", function(){ issueInvoice(PRICES[state.mode]); });
+  $("btn-overcap").addEventListener("click", function(){ issueInvoice("2.00"); });
+  $("btn-pay").addEventListener("click", pay);
+  $("btn-try-again").addEventListener("click", function(){
+    $("panel-pay").hidden = true;
+    state.invoice = null;
+    setStep(3, 2);
+    $("panel-ask").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("ask-input").focus();
+  });
+  $("btn-retry-answer").addEventListener("click", function(){ getAnswer(); });
+  $("btn-ask-another").addEventListener("click", function(){
+    $("panel-pay").hidden = true;
+    $("panel-answer").hidden = true;
+    state.invoice = null;
+    state.paidTx = null;
+    setStep(3, 2);
+    $("panel-ask").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("ask-input").focus();
+  });
+
+  init();
 })();
 </script>
 </body>

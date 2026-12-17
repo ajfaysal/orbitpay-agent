@@ -2,7 +2,7 @@
 
 An AI agent micropayment wallet on Stellar testnet. Paid APIs answer **HTTP 402** with a Stellar payment request; the agent checks its budget rules, pays in XLM, and retries with the transaction hash as proof — no API keys, no subscriptions, no human in the loop.
 
-**Live demo:** https://ajfaysal.github.io/orbitpay-agent/ — a visual walkthrough with real payments fetched live from the Stellar testnet.
+**Live demo:** https://ajfaysal.github.io/orbitpay-agent/ — try the real flow in your browser: create a testnet wallet, fund it with Friendbot, pay for an AI answer in XLM, and verify the payment on Horizon. The page also shows live testnet payments fetched from the network.
 
 ## What it does
 
