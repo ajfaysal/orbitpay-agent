@@ -1,0 +1,83 @@
+{
+  "actions": {
+    "agentTools": [
+      "get_wallet_state",
+      "ensure_wallet",
+      "quote_service",
+      "check_budget",
+      "pay_for_service",
+      "verify_receipt",
+      "get_ledger"
+    ],
+    "bridge": "./bridge/action-bridge.html",
+    "module": "./site-actions.js",
+    "version": 1
+  },
+  "agent_mcp": {
+    "available": false,
+    "front_man": "payer_agent",
+    "network": "orbitpay_agentic_web",
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "allowed_peers": [],
+  "brand": "OrbitPay Agentic Web",
+  "deployment": {
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "mode": "static",
+    "public_mcp_facade": false,
+    "self_contained_runtime": true
+  },
+  "linking": {
+    "exports": [
+      {
+        "aliases": [
+          "orbitpay_agentic_web",
+          "payer_agent"
+        ],
+        "front_man": "payer_agent",
+        "network": "orbitpay_agentic_web",
+        "url": "orbitpay_agentic_web"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    },
+    "protocol": "nsdeploy-link/v1"
+  },
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false
+  },
+  "networks": [
+    {
+      "description": "Buy AI answers per call with Stellar testnet micropayments: summarise, ask, translate and sentiment, each budget-checked and confirmed by you before paying.",
+      "front_man": "payer_agent",
+      "hocon": "./orbitpay_agentic_web.network.json",
+      "name": "orbitpay_agentic_web",
+      "sample_queries": [
+        "Summarise this market move: XLM rose after a payments partnership announcement while trading volume doubled.",
+        "Check this token's risk: a new token promises 40% monthly returns and its contract is not verified.",
+        "Translate this update into Spanish: The agent pays for answers with Stellar micropayments.",
+        "What is my wallet balance and how much of today's budget is left?",
+        "Show my payment ledger.",
+        "Buy me a flight to Dhaka."
+      ],
+      "tags": [
+        "agentified-website"
+      ]
+    }
+  ],
+  "peer_policy": {
+    "deny_origins": [],
+    "mode": "closed",
+    "note": "Local agents and page-local actions only. Other agent sites can call this network; it calls no partner sites."
+  },
+  "theme": {
+    "primary": "#5b4bd6"
+  }
+}

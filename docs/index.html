@@ -15,7 +15,8 @@
 <link rel="preconnect" href="https://horizon-testnet.stellar.org">
 <link rel="preconnect" href="https://friendbot.stellar.org">
 <link rel="preconnect" href="https://oai.endpoints.kepler.ai.cloud.ovh.net">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://horizon-testnet.stellar.org https://friendbot.stellar.org https://oai.endpoints.kepler.ai.cloud.ovh.net https://text.pollinations.ai; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; frame-src 'self'; base-uri 'self'; form-action 'none'">
+<link rel="agent-manifest" href="agent-manifest.json">
 <link rel="icon" type="image/svg+xml" href="assets/logo-icon.svg">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/logo-icon-64.png">
 <style>
@@ -732,6 +733,109 @@
   footer.site .row{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;justify-content:space-between}
   footer.site a{color:var(--muted)}
 
+
+  /* ---------- agent network ---------- */
+  .agent-note{color:var(--muted);max-width:74ch;font-size:.98rem}
+  .agent-status{color:var(--cyan);font-weight:700;font-size:1rem}
+  .starter-goals{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+  .goal-chip{
+    font:inherit;font-size:.98rem;font-weight:700;color:var(--text);cursor:pointer;
+    background:linear-gradient(160deg,rgba(139,124,255,.16),rgba(87,217,255,.08));
+    border:1px solid rgba(139,124,255,.5);border-radius:999px;padding:10px 18px;
+    transition:transform .15s,border-color .15s,background .15s;
+  }
+  .goal-chip:hover{transform:translateY(-2px);border-color:var(--cyan)}
+  #agent-app{
+    --ns-font:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    --ns-bg:#0a1024;--ns-fg:#f2f4ff;--ns-primary:#5b4bd6;--ns-accent:#5b4bd6;
+    --ns-border:#27335f;--ns-panelbg:#0e1631;--ns-msgbg:#131d3f;--ns-muted:#b3bce4;
+    margin-top:14px;
+  }
+  .assistant-panels{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;margin-top:16px}
+  #agent-app.ns-composed-app [data-ns-slot="chat"]{height:580px}
+  #agent-app .ns-chat{background:var(--ns-bg);border:1px solid var(--border);border-radius:var(--radius)}
+  #agent-app input[type="checkbox"],#agent-app input[type="radio"]{width:auto}
+  #agent-app .ns-header{flex-wrap:wrap}
+  #agent-app .ns-settings-body label{margin:4px 0;font-weight:400}
+  #agent-app .ns-w-label{font-family:inherit}
+  #agent-app .ns-widget label{margin:0}
+  #agent-app .ns-w-radio label,#agent-app .ns-w-multi label,#agent-app .ns-w-toggle{font-weight:400}
+  #agent-app .ns-w-toggle{font-size:13px}
+  #agent-app button{margin:0}
+  #agent-app .ns-w-choice{color:var(--ns-fg)}
+  #agent-app .ns-devtoggle:not(.on):hover,#agent-app .ns-modal-close:hover{background:transparent}
+  #agent-app .ns-consent{background:#2a2113}
+  #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status{display:none}
+  #agent-app .ns-msg{overflow-wrap:break-word}
+  #agent-app .ns-consent-actions{flex-wrap:wrap}
+  #agent-app .ns-consent-actions button{white-space:nowrap}
+  .agent-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  .agent-card{
+    border:1px solid var(--border-soft);border-radius:20px;padding:22px 24px;
+    background:linear-gradient(175deg,rgba(20,30,64,.7),rgba(10,16,36,.85));box-shadow:var(--shadow-card);
+  }
+  .agent-card h3{margin:0 0 12px;font-size:1.15rem}
+  .agent-graph{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+  .graph-node{
+    flex:1 1 120px;border:1px solid var(--border);border-radius:14px;padding:12px 14px;
+    background:rgba(10,16,36,.6);transition:border-color .25s,background .25s,box-shadow .25s;
+  }
+  .graph-node b{display:block;font-size:1rem}
+  .graph-node span{display:block;color:var(--faint);font-size:.82rem;line-height:1.4}
+  .graph-node[data-state="active"]{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(87,217,255,.25),0 10px 30px rgba(25,200,216,.15)}
+  .graph-node[data-state="done"]{border-color:#1f5c40;background:rgba(61,220,151,.07)}
+  .graph-node[data-state="refused"]{border-color:#7a2d3d;background:rgba(255,122,144,.07)}
+  .graph-arrow{align-self:center;color:var(--violet-2);font-weight:800}
+  .graph-status{color:var(--muted);font-weight:700;margin:12px 0 0}
+  .agent-budget{margin-top:14px}
+  .agent-budget p{margin:0 0 4px}
+  .agent-wallet-line{color:var(--faint);font-size:.9rem}
+  .proof-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .proof-note{color:var(--faint);font-size:.9rem;margin:10px 0 0}
+  .agent-log{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:420px;overflow:auto}
+  .agent-log-item{
+    border:1px solid var(--border-soft);border-left:4px solid var(--violet);border-radius:12px;
+    padding:10px 14px;background:rgba(10,16,36,.55);font-size:.95rem;
+  }
+  .agent-log-item strong{display:block;font-size:1rem}
+  .agent-log-item span{display:block;color:var(--muted)}
+  .agent-log-item a{display:inline-block;margin-top:4px;font-weight:700}
+  .agent-log-item.ok{border-left-color:var(--green)}
+  .agent-log-item.refuse{border-left-color:var(--red)}
+  .agent-log-item.warn{border-left-color:var(--amber)}
+  .agent-log-item.pay{border-left-color:var(--cyan)}
+  .agent-log-empty{color:var(--muted)}
+  .callable-card{margin-top:16px}
+  .network-url code{font-family:var(--mono);font-size:.92rem;word-break:break-all;color:var(--cyan)}
+  body > dialog h2{margin:0 0 12px}
+  body > dialog button{margin-right:8px}
+  .assistant-review{
+    max-width:640px;width:85%;max-height:85vh;overflow:auto;border:1px solid var(--border);
+    border-radius:16px;padding:24px;background:#0e1631;color:var(--text);font:16px var(--font);
+    box-shadow:var(--shadow-pop);
+  }
+  .assistant-review::backdrop{background:rgba(2,4,14,.7)}
+  .assistant-review dl{display:grid;grid-template-columns:fit-content(40%) 1fr;gap:4px 16px;margin:12px 0}
+  .assistant-review dt{font-weight:700;color:var(--muted)}
+  .assistant-review dd{margin:0;overflow-wrap:anywhere}
+  .assistant-review details{margin:12px 0}
+  .assistant-review pre{white-space:pre-wrap;overflow-wrap:anywhere}
+  .assistant-review .orbitpay-confirm{
+    font:inherit;font-weight:800;color:#fff;background:linear-gradient(92deg,var(--violet-deep),#5b4bd6);
+    border:none;border-radius:12px;padding:12px 20px;cursor:pointer;
+  }
+  .assistant-review .assistant-decline{
+    font:inherit;font-weight:700;background:transparent;color:var(--text);
+    border:1px solid var(--border);border-radius:12px;padding:12px 20px;cursor:pointer;
+  }
+  @media (max-width:900px){
+    .agent-grid{grid-template-columns:1fr}
+    .assistant-panels{grid-template-columns:1fr}
+    #agent-app.ns-composed-app [data-ns-slot="chat"]{height:520px}
+    .assistant-review dl{grid-template-columns:1fr;gap:0}
+    .assistant-review dd{margin-bottom:8px}
+  }
+
   /* ---------- motion ---------- */
   .reveal{animation:rise .7s ease both}
   @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -761,6 +865,7 @@
       <span class="nav-toggle-label">Menu</span>
     </button>
     <nav class="main" id="main-nav" aria-label="Main" hidden>
+      <a href="#agent-network" data-nav="agent-network">Agent network</a>
       <a href="#demo" data-nav="demo">Live demo</a>
       <a href="#autopilot" data-nav="autopilot">Autopilot</a>
       <a href="#how" data-nav="how">How it works</a>
@@ -783,10 +888,14 @@
    <div class="reveal">
     <p class="eyebrow">AI agent payments on Stellar · x402 pattern</p>
     <h1>An AI agent with its own wallet, <span class="grad">paying for answers in XLM</span></h1>
-    <p class="sub">OrbitPay Agent is <strong>budget-capped autonomous agent payments on Stellar</strong>: it buys API calls the way a person buys coffee — <strong>per call, automatically, within strict budget rules</strong>. The API replies “402 — pay 0.10 XLM” (the x402 handshake), the agent checks its caps, pays on Stellar, and the answer unlocks. No API keys. No subscriptions. No human approving each payment.</p>
+    <p class="sub">OrbitPay Agent is <strong>budget-capped autonomous agent payments on Stellar</strong>: it buys API calls the way a person buys coffee — <strong>per call, automatically, within strict budget rules</strong>. The API replies “402 — pay 0.10 XLM” (the x402 handshake), the agent checks its caps, pays on Stellar, and the answer unlocks. No API keys. No subscriptions. In Autopilot mode the agent pays on its own within its caps; in the agent chat, you confirm every payment before it is signed.</p>
     <p style="margin:14px 0 0"><span class="badge-demo"><span class="dot" aria-hidden="true"></span>Demo version — Stellar testnet · free test XLM · free AI backend</span></p>
     <div class="cta">
-      <a class="btn primary" href="#autopilot">
+      <a class="btn primary" href="#agent-network">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 4.5v15l13-7.5-13-7.5Z"/></svg>
+        Ask the agent network
+      </a>
+      <a class="btn ghost" href="#autopilot">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 4.5v15l13-7.5-13-7.5Z"/></svg>
         Watch the agent work
       </a>
@@ -835,6 +944,76 @@
        <div class="pc-flow"><b>402</b><span class="pc-bar"></span><span>pay</span><span class="pc-bar"></span><span class="ok">200 ✓</span></div>
      </div>
    </div>
+  </div>
+</section>
+
+<!-- AGENT NETWORK -->
+<section id="agent-network" style="padding-top:24px">
+  <div class="wrap">
+    <p class="eyebrow">Open agentic web · live agent network</p>
+    <h2>Ask the agent network</h2>
+    <p class="lede">One goal is enough. The <strong>Payer Agent</strong> discovers a priced service, receives its <strong>402 quote</strong>, the <strong>Budget Guardian</strong> checks your caps, <strong>you confirm</strong>, the payment settles on Stellar testnet, and the <strong>Receipt Verifier</strong> checks it on Horizon before the answer unlocks — with the transaction hash as your receipt. In this chat the agent asks before paying; the Autopilot demo below shows the unattended mode.</p>
+    <p class="agent-note">Your messages and the page data the agents read go to the LLM provider you choose in the model settings. Your key goes only to that model router — never to OrbitPay, never into a payment. The payment and budget logic is deterministic code: the model orchestrates and explains, it cannot change the rules.</p>
+    <p id="assistant-status" class="agent-status" role="status">Connecting the agent network… If this message stays, the chat could not load. You can still use the proof buttons and the demo below.</p>
+
+    <div class="starter-goals" aria-label="Starter goals">
+      <button type="button" class="goal-chip" data-starter-goal="Summarise this market move: XLM rose after a payments partnership announcement while trading volume doubled.">Summarise this market move</button>
+      <button type="button" class="goal-chip" data-starter-goal="Check this token's risk: a new token promises 40% monthly returns and its contract is not verified.">Check this token's risk</button>
+      <button type="button" class="goal-chip" data-starter-goal="Translate this update into Spanish: The agent pays for answers with Stellar micropayments.">Translate this update</button>
+      <button type="button" class="goal-chip" data-starter-goal="What is my wallet balance and how much of today's budget is left?">My wallet and budget</button>
+    </div>
+
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+
+    <div class="agent-grid">
+      <div class="agent-card">
+        <h3>Live agent graph</h3>
+        <div class="agent-graph" aria-label="Agent flow: Payer, Budget Guardian, Service, Verifier">
+          <div class="graph-node" data-graph-node="payer" data-state="idle"><b>Payer Agent</b><span>discovers · quotes · pays</span></div>
+          <span class="graph-arrow" aria-hidden="true">→</span>
+          <div class="graph-node" data-graph-node="guardian" data-state="idle"><b>Budget Guardian</b><span>allowlist · cap · daily budget</span></div>
+          <span class="graph-arrow" aria-hidden="true">→</span>
+          <div class="graph-node" data-graph-node="service" data-state="idle"><b>Service Agent</b><span>summarise · ask · translate · sentiment</span></div>
+          <span class="graph-arrow" aria-hidden="true">→</span>
+          <div class="graph-node" data-graph-node="verifier" data-state="idle"><b>Receipt Verifier</b><span>Horizon proof · replay guard</span></div>
+        </div>
+        <p class="graph-status" id="graph-status" role="status">Payer Agent: ready</p>
+        <div class="agent-budget">
+          <p>Daily budget used: <strong id="agent-budget-spent">0</strong> of 5 XLM · <strong id="agent-budget-left">5</strong> XLM left</p>
+          <div class="budget-bar" role="progressbar" aria-label="Agent daily budget used" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="agent-budget-bar"><i id="agent-budget-fill"></i></div>
+          <p class="agent-wallet-line" id="agent-wallet-line">No wallet yet — one is created free when you confirm a payment</p>
+        </div>
+        <div class="proof-row">
+          <button type="button" class="btn danger small" id="proof-over-budget">Try an over-budget request</button>
+          <button type="button" class="btn ghost small" id="proof-replay">Replay the last payment</button>
+        </div>
+        <p class="proof-note">Proofs run on the real rules, with no model key needed: the first is refused before signing, the second is rejected as already redeemed.</p>
+      </div>
+      <div class="agent-card">
+        <h3>Decision log</h3>
+        <p class="agent-log-empty" id="agent-log-empty">Discovery → 402 quote → budget verdict → your confirmation → paying → Horizon verifying → answer + receipt. Each step lands here as it happens.</p>
+        <ol class="agent-log" id="agent-log" aria-live="polite"></ol>
+      </div>
+    </div>
+
+    <div class="agent-card callable-card">
+      <h3>Other agents can call this network</h3>
+      <p>This site publishes its agent network as JSON, so another agent website can discover the Payer Agent and call it the same way — quote, budget check, confirmation, verified receipt. The network address other agents use:</p>
+      <p class="network-url"><code>https://ajfaysal.github.io/orbitpay-agent/orbitpay_agentic_web</code></p>
+      <div class="proof-row">
+        <button type="button" class="btn ghost small" id="copy-network-url">Copy network URL</button>
+        <a class="btn ghost small" href="agent-manifest.json">agent-manifest.json</a>
+        <a class="btn ghost small" href="orbitpay_agentic_web.network.json">orbitpay_agentic_web.network.json</a>
+      </div>
+      <p class="proof-note">Model settings: the chat defaults to the hosted Otari router. Use Connect with Otari or Connect with OpenRouter in the settings above, or enter your own provider URL and model under Advanced settings.</p>
+    </div>
   </div>
 </section>
 
@@ -1666,6 +1845,9 @@
     var s = redeemedSet(); s.add(hash);
     localStorage.setItem(LS_REDEEMED, JSON.stringify(Array.from(s)));
   }
+  function notifyWalletChanged(){
+    try { window.dispatchEvent(new CustomEvent("orbitpay:wallet-changed")); } catch(e){}
+  }
 
   /* ---------- step indicator ---------- */
   function setStep(current, doneThrough){
@@ -1812,6 +1994,7 @@
     $("panel-answer").hidden = true;
     renderWallet();
     renderFundState();
+    notifyWalletChanged();
     announce("Wallet imported: " + shortAddr(state.publicKey) + ". Loading its balance and payments…");
     refreshBalance().then(renderFundState);
     loadHistory();
@@ -2206,6 +2389,7 @@
         $("tx-line-label").textContent = "Paid & verified";
         markRedeemed(hash);
         addSpent(toStroops(state.invoice.amount));
+        notifyWalletChanged();
         state.paidTx = { hash: hash, invoice: state.invoice };
         setStep(5, 4);
         announce("Payment verified. Getting your answer…");
@@ -2797,6 +2981,23 @@
       $("btn-create-wallet").disabled = true;
       return;
     }
+  window.addEventListener("orbitpay:wallet-changed", function(){
+    var secretNow = localStorage.getItem(LS_SECRET);
+    var currentSecret = state.keypair ? state.keypair.secret() : null;
+    if (secretNow === currentSecret){ renderBudgetBar(); return; }
+    if (apRunning) return;
+    state.keypair = null; state.publicKey = null; state.balance = null;
+    if (secretNow){
+      try {
+        state.keypair = StellarSdk.Keypair.fromSecret(secretNow);
+        state.publicKey = state.keypair.publicKey();
+      } catch(e){ state.keypair = null; state.publicKey = null; }
+    }
+    renderWallet();
+    renderFundState();
+    refreshBalance().then(renderFundState);
+    loadHistory();
+  });
     var secret = localStorage.getItem(LS_SECRET);
     if (secret){
       try {
@@ -2918,5 +3119,6 @@
   targets.forEach(function(el){ io.observe(el); });
 })();
 </script>
+<script type="module" src="site.js"></script>
 </body>
 </html>

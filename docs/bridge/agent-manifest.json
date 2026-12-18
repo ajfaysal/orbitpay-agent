@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "orbitpay_agentic_web"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

@@ -193,6 +193,17 @@ All settings are optional; see `.env.example`. On first run, missing testnet key
 | `DAILY_BUDGET_XLM` | `5` | Agent daily budget (UTC) |
 | `INVOICE_TTL_MS` | `600000` | Invoice lifetime (10 minutes) |
 
+## Agent network on the open agentic web
+
+The live site is also an agentified website: it publishes a small agent network that runs in the visitor's browser and that other agent sites can discover and call.
+
+- **Network address:** `https://ajfaysal.github.io/orbitpay-agent/orbitpay_agentic_web` — the front agent is `payer_agent`.
+- **Agents:** Payer Agent (discovers, quotes, pays) → Budget Guardian (allowlist, per-call cap, daily budget) → service agents (summarise, ask, translate, sentiment) → Receipt Verifier (Horizon proof, replay guard). The same flow runs two ways: the **agent chat** on the site asks you to confirm every payment before signing, while **Autopilot** (the demo below the chat, and the CLI agent) pays unattended inside its caps.
+- **Payment rules are code, not prompts.** The browser core (`docs/orbitpay-core.js`) mirrors the server's budget rules and Horizon verification: an invoice is issued only after you confirm, the payment memo carries the invoice id, and a transaction hash can be redeemed exactly once. The model orchestrates and explains; it cannot change prices, caps, or destinations, and it never sees your wallet secret.
+- **Model settings.** The chat defaults to the hosted Otari router (`https://api.otari.ai/api/v1`, model `alibaba/qwen3.8-flash`). You can Connect with Otari or OpenRouter in the settings panel, or enter your own provider URL and model under Advanced settings. Your key goes only to the model router you choose — never to OrbitPay and never into a payment. Messages and the page data the agents read go to that provider, so use a key you are comfortable using from a browser and delete it when you are done. The paid service answers themselves use keyless free routes; no key is sent with them.
+- **Callable side.** The site publishes `agent-manifest.json`, the generated `orbitpay_agentic_web.network.json`, `links.json`, and discovery files under `.well-known/` (nsdeploy protocol), plus a cross-site action bridge under `bridge/`, so another agent website can call the Payer Agent the same way a visitor does. This network calls no partner sites.
+- **Run it locally:** serve `docs/` over HTTP (for example `python3 -m http.server 8080 --directory docs`, or the agentic-web tooling's static server) and open `http://localhost:8080/`. The agent files live in `docs/` beside `index.html`: `orbitpay_agentic_web.hocon` (network source), `site-actions.js` (page actions), `orbitpay-core.js` (payment core), `site.js` (chat mount and confirmation dialog), and `runtime/` (the bundled agent runtime, Apache-2.0). The network JSON is generated from the HOCON source with the agentic-web build tool (`build_network.mjs`); the generated files are never hand-edited.
+
 ## Verified on testnet
 
 The flow above was run end to end against live Stellar testnet on 2026-12-16 (UTC). Accounts:
@@ -234,12 +245,17 @@ Planned, not built yet:
 ## Tests
 
 ```bash
-npm test           # 31 offline tests: budget rules, ledger accounting, the full
+npm test           # offline tests: budget rules, ledger accounting, the full
                    # 402 -> pay -> 200 flow with a mocked Horizon verifier
                    # (including underpayment, wrong destination, replay,
                    # AI-failure-retry, x402 accepts/X-PAYMENT alias, the
                    # translate/sentiment endpoints, and security headers),
-                   # plus AI failover/retry tests with mocked routes
+                   # AI failover/retry tests with mocked routes, and the
+                   # agent-network suites (manifest/HOCON conformance, quote
+                   # prices equal to server prices, browser budget refusals,
+                   # replay rejection, confirmation-dialog details)
+npm run test:agentic  # only the agent-network suites, including the bundle
+                      # tests under docs/tests/
 npm run test:live  # creates fresh Friendbot-funded accounts and runs one real
                    # paid call, asserting Horizon confirms the transaction
 ```

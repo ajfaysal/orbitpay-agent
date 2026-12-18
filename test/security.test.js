@@ -86,9 +86,15 @@ test('website renders AI answers and chain data without innerHTML interpolation'
   // No innerHTML string interpolation of memo/answer values remains.
   assert.doesNotMatch(html, /innerHTML =[^;]*p\.memo/);
   assert.doesNotMatch(html, /innerHTML =[^;]*res\.text/);
-  // A restrictive CSP is present and allows only the demo's own endpoints.
+  // A restrictive CSP is present. connect-src covers HTTPS because the
+  // agent chat talks to the visitor's chosen model router (default Otari)
+  // plus Horizon, Friendbot and the keyless answer routes; worker-src
+  // allows the agent runtime's sandboxed worker.
   assert.match(html, /Content-Security-Policy/);
-  assert.match(html, /connect-src 'self' https:\/\/horizon-testnet\.stellar\.org/);
+  assert.match(html, /connect-src 'self' https:/);
+  assert.match(html, /worker-src 'self' blob:/);
+  assert.match(html, /frame-src 'self'/);
+  assert.match(html, /form-action 'none'/);
   // The demo secret is only ever read for local signing/reveal, never fetched.
   assert.doesNotMatch(html, /fetch\([^)]*secret\(\)/);
 });

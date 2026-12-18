@@ -1,0 +1,18 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "orbitpay_agentic_web",
+        "payer_agent"
+      ],
+      "front_man": "payer_agent",
+      "network": "orbitpay_agentic_web",
+      "url": "orbitpay_agentic_web"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}
