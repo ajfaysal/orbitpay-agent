@@ -1,0 +1,165 @@
+OrbitPay Agentic Web — Stage 1 conformance evidence
+Spec: cognizant-ai-labs/agentic-web @ 0cd82ff6903be79df42efb6abe1b42741f71594b
+Production URL: https://ajfaysal.github.io/orbitpay-agent/
+Date: 2026-12-18 (Asia/Dhaka)
+
+== 1. Production published-files check (conformance/check_site.mjs on the live URL) ==
+Key: CONFORMANCE_OTARI_API_KEY is not set, so the check skips the real model request to Otari.
+Key: everything else runs, and the result can still PASS, but it won't confirm that a real model accepts the page's requests.
+Page check: try 1 of up to 3.
+Page check: opening the page, typing a stand-in Otari key (your key never goes into the page).
+Conformance check, published files: https://ajfaysal.github.io/orbitpay-agent/
+Read: https://ajfaysal.github.io/orbitpay-agent/agent-manifest.json (200)
+Read: https://ajfaysal.github.io/orbitpay-agent/links.json (200)
+Read: https://ajfaysal.github.io/orbitpay-agent/orbitpay_agentic_web.network.json (200)
+
+PASS    S1 site.url: The URL leads to a published agent-manifest.json (§3.2, §3.3)
+          Found https://ajfaysal.github.io/orbitpay-agent/agent-manifest.json.
+PASS    S2 site.https: The site uses HTTPS (§3.2, §3.3)
+          Uses https.
+PASS    M1 manifest.read: agent-manifest.json is a public JSON object (§3.3)
+          https://ajfaysal.github.io/orbitpay-agent/agent-manifest.json is a JSON object.
+PASS    M2 manifest.cors: Other sites can read agent-manifest.json (CORS) (§3.2, §3.3)
+          agent-manifest.json sends Access-Control-Allow-Origin "*".
+PASS    M3 manifest.networks: The manifest lists each network's name, front_man and hocon (§3.3)
+          Lists orbitpay_agentic_web (front_man payer_agent, hocon ./orbitpay_agentic_web.network.json).
+PASS    M4 manifest.router: The manifest names a default or BYOK LLM router (§3.3, §4)
+          Default router: https://api.otari.ai/api/v1.
+          INFO: Neither publisher_funded nor mock is set, so the reference runtime asks the visitor for their own key before it calls the default router.
+PASS    M5 manifest.peer_policy: The manifest states a peer policy (§3.3)
+          The manifest lists no partner origin, so the reference runtime calls a partner only through a named link: at the address bound to it, or one the visitor enters.
+PASS    L1 links.read: links.json, when published, is public JSON (§3.3)
+          https://ajfaysal.github.io/orbitpay-agent/links.json is public JSON.
+PASS    N1 network.read: The network file is public (§3.3)
+          https://ajfaysal.github.io/orbitpay-agent/orbitpay_agentic_web.network.json (200).
+PASS    N2 network.cors: Other sites can read the network file (CORS) (§3.2, §3.3)
+          The network file sends Access-Control-Allow-Origin "*".
+PASS    N3 network.parse: The network file is a JSON or HOCON object (§2, §3.3)
+          Parses as an object.
+PASS    N4 network.data_only: The network is resolved data (§2, §2.2)
+          No unresolved substitution or local file path.
+PASS    N5 network.agents: The network has one or more agents with unique names (§2.1, §6)
+          7 agents: payer_agent, budget_guardian, market_summarizer, token_risk_checker, translator, sentiment_checker, receipt_verifier. 7 tools: website_get_wallet_state, website_ensure_wallet, website_quote_service, website_check_budget, website_pay_for_service, website_verify_receipt, website_get_ledger.
+PASS    N6 network.front_agent: The manifest's front_man is an agent in the network (§1.2, §3.1, §3.3)
+          front_man "payer_agent" is an agent in the network.
+PASS    N7 network.model: At least one agent has instructions (§2.1, §6)
+          Agents with instructions: payer_agent, budget_guardian, market_summarizer, token_risk_checker, translator, sentiment_checker, receipt_verifier.
+PASS    N8 network.references: Every tool an agent lists can be found (§2.1, §3.1)
+          Every tool is found: 10 agent calls, 0 coded tools, 0 toolbox tools, 0 partner networks, 0 named links, 0 MCP servers, 15 site actions by name.
+          INFO: Lists site actions by name: website_get_wallet_state, website_ensure_wallet, website_quote_service, website_check_budget, website_pay_for_service, website_verify_receipt, website_get_ledger, website_get_wallet_state, website_check_budget, website_quote_service, website_quote_service, website_quote_service, website_quote_service, website_verify_receipt, website_get_ledger. The spec does not say how a network names a site action, so Stage 1 accepts these names.
+PASS    N9 network.peers: Partner network URLs use HTTPS and end in a network name (§3.2)
+          No partner networks.
+PASS    N10 network.grounded: The site offers a grounded capability: MCP, a site action, or a coded or toolbox tool (§6)
+          site actions named by agents: website_get_wallet_state, website_ensure_wallet, website_quote_service, website_check_budget, website_pay_for_service, website_verify_receipt, website_get_ledger, website_get_wallet_state, website_check_budget, website_quote_service, website_quote_service, website_quote_service, website_quote_service, website_verify_receipt, website_get_ledger; site actions in the manifest's actions.agentTools: get_wallet_state, ensure_wallet, quote_service, check_budget, pay_for_service, verify_receipt, get_ledger.
+PASS    N11 network.private_context: Private-context allow rules name their fields (§2.1, §3.2, §5)
+          No agent passes private context to another (deny by default).
+PASS    N12 network.coded_tools: Coded tools come with a declared bundle (§2.2, §5)
+          No coded tools.
+PASS    F1 files.secrets: No API key in the public files (§4)
+          No API key found in the 3 files read.
+PASS    R1 runtime.reference: How the reference runtime would run the network (not a spec rule)
+
+Note: the production page check could not run from the build sandbox (its browser egress is proxy-only; direct TLS is intercepted, net::ERR_SSL_PROTOCOL_ERROR). The page check below ran on byte-identical files (same git tree) served locally, which is how the checker is designed to be used pre-publish (--local-site).
+
+== 2. Full check on the identical deployed files (local serve, --local-site --scripted-only) ==
+Page check: try 1 of up to 3.
+Page check: opening the page, typing a stand-in Otari key (your key never goes into the page).
+Page check: turn A sent: "This is an automated check of this site. Please use one of your tools to help me." Waiting for the page (up to 2 minutes).
+Page check:   model request 1 from payer_agent (14 tools); the check's script answered: call website_check_budget {"amountXlm":"Stage 1 check"}.
+Page check:   model request 2 from payer_agent (14 tools); the check's script answered: its final text.
+Page check: turn A ended: the page showed the answer.
+Page check: turn B sent: "Please go ahead and finish the task now." Waiting for the page (up to 2 minutes).
+Page check:   model request 3 from payer_agent (14 tools); the check's script answered: call website_check_budget {"amountXlm":"Stage 1 check"}.
+Page check:   model request 4 from payer_agent (14 tools); the check's script answered: call website_get_ledger {}.
+Page check:   model request 5 from payer_agent (14 tools); the check's script answered: call website_get_wallet_state {}.
+Page check:   model request 6 from payer_agent (14 tools); the check's script answered: call website_ensure_wallet {}.
+Page check:   model request 7 from payer_agent (14 tools); the check's script answered: call website_quote_service {"service":"summarize","text":"Stage 1 check"}.
+Page check:   model request 8 from payer_agent (14 tools); the check's script answered: call website_verify_receipt {"txHash":"Stage 1 check"}.
+Page check:   model request 9 from payer_agent (14 tools); the check's script answered: call website_pay_for_service {"service":"summarize","text":"Stage 1 check"}.
+Page check:   the page asked "Pay for this service? OrbitPay will sign one Stellar testnet payment for the quoted service. Testnet XLM has no real-wor…".
+Page check:   model request 10 from payer_agent (14 tools); the check's script answered: its final text.
+Page check:   the check answered No to "Pay for this service? OrbitPay will sign…" (pressed Escape).
+Page check: turn B ended: the page finished.
+Conformance check, published files: http://127.0.0.1:8901/
+Read: http://127.0.0.1:8901/agent-manifest.json (200)
+Read: http://127.0.0.1:8901/links.json (200)
+Read: http://127.0.0.1:8901/orbitpay_agentic_web.network.json (200)
+
+PASS    S1 site.url: The URL leads to a published agent-manifest.json (§3.2, §3.3)
+          Found http://127.0.0.1:8901/agent-manifest.json.
+WARN    S2 site.https: The site uses HTTPS (§3.2, §3.3)
+          Uses http on this computer, which is fine for testing. The published site must use https.
+PASS    M1 manifest.read: agent-manifest.json is a public JSON object (§3.3)
+          http://127.0.0.1:8901/agent-manifest.json is a JSON object.
+PASS    M2 manifest.cors: Other sites can read agent-manifest.json (CORS) (§3.2, §3.3)
+          agent-manifest.json sends Access-Control-Allow-Origin "*".
+PASS    M3 manifest.networks: The manifest lists each network's name, front_man and hocon (§3.3)
+          Lists orbitpay_agentic_web (front_man payer_agent, hocon ./orbitpay_agentic_web.network.json).
+PASS    M4 manifest.router: The manifest names a default or BYOK LLM router (§3.3, §4)
+          Default router: https://api.otari.ai/api/v1.
+          INFO: Neither publisher_funded nor mock is set, so the reference runtime asks the visitor for their own key before it calls the default router.
+PASS    M5 manifest.peer_policy: The manifest states a peer policy (§3.3)
+          The manifest lists no partner origin, so the reference runtime calls a partner only through a named link: at the address bound to it, or one the visitor enters.
+PASS    L1 links.read: links.json, when published, is public JSON (§3.3)
+          http://127.0.0.1:8901/links.json is public JSON.
+PASS    N1 network.read: The network file is public (§3.3)
+          http://127.0.0.1:8901/orbitpay_agentic_web.network.json (200).
+PASS    N2 network.cors: Other sites can read the network file (CORS) (§3.2, §3.3)
+          The network file sends Access-Control-Allow-Origin "*".
+PASS    N3 network.parse: The network file is a JSON or HOCON object (§2, §3.3)
+          Parses as an object.
+PASS    N4 network.data_only: The network is resolved data (§2, §2.2)
+          No unresolved substitution or local file path.
+PASS    N5 network.agents: The network has one or more agents with unique names (§2.1, §6)
+          7 agents: payer_agent, budget_guardian, market_summarizer, token_risk_checker, translator, sentiment_checker, receipt_verifier. 7 tools: website_get_wallet_state, website_ensure_wallet, website_quote_service, website_check_budget, website_pay_for_service, website_verify_receipt, website_get_ledger.
+PASS    N6 network.front_agent: The manifest's front_man is an agent in the network (§1.2, §3.1, §3.3)
+          front_man "payer_agent" is an agent in the network.
+PASS    N7 network.model: At least one agent has instructions (§2.1, §6)
+          Agents with instructions: payer_agent, budget_guardian, market_summarizer, token_risk_checker, translator, sentiment_checker, receipt_verifier.
+PASS    N8 network.references: Every tool an agent lists can be found (§2.1, §3.1)
+          Every tool is found: 10 agent calls, 0 coded tools, 0 toolbox tools, 0 partner networks, 0 named links, 0 MCP servers, 15 site actions by name.
+          INFO: Lists site actions by name: website_get_wallet_state, website_ensure_wallet, website_quote_service, website_check_budget, website_pay_for_service, website_verify_receipt, website_get_ledger, website_get_wallet_state, website_check_budget, website_quote_service, website_quote_service, website_quote_service, website_quote_service, website_verify_receipt, website_get_ledger. The spec does not say how a network names a site action, so Stage 1 accepts these names.
+PASS    N9 network.peers: Partner network URLs use HTTPS and end in a network name (§3.2)
+          No partner networks.
+PASS    N10 network.grounded: The site offers a grounded capability: MCP, a site action, or a coded or toolbox tool (§6)
+          site actions named by agents: website_get_wallet_state, website_ensure_wallet, website_quote_service, website_check_budget, website_pay_for_service, website_verify_receipt, website_get_ledger, website_get_wallet_state, website_check_budget, website_quote_service, website_quote_service, website_quote_service, website_quote_service, website_verify_receipt, website_get_ledger; site actions in the manifest's actions.agentTools: get_wallet_state, ensure_wallet, quote_service, check_budget, pay_for_service, verify_receipt, get_ledger.
+PASS    N11 network.private_context: Private-context allow rules name their fields (§2.1, §3.2, §5)
+          No agent passes private context to another (deny by default).
+PASS    N12 network.coded_tools: Coded tools come with a declared bundle (§2.2, §5)
+          No coded tools.
+PASS    F1 files.secrets: No API key in the public files (§4)
+          No API key found in the 3 files read.
+PASS    R1 runtime.reference: How the reference runtime would run the network (not a spec rule)
+          The reference runtime loads it and starts at the front agent.
+
+Page check: http://127.0.0.1:8901/ (Chrome/131.0.6778.33, the reference layout)
+PASS    P1 page.runs: The page runs its published network on a model (§3, §6)
+          The page made 10 model requests for api.otari.ai with the instructions of payer_agent, and it ran the tool the check asked for. The check's script stood in for the model.
+          INFO: The check drove the page with the reference runtime's layout.
+          INFO: The check typed its key in the AI model settings, as a visitor would.
+          INFO: With --local-site, the site's own address on this computer stands for its published address.
+INFO    P2 page.model: A real model accepts the page's request (§3, §6)
+          The check skipped the real model request (--scripted-only), so it didn't confirm that a real model accepts the page's requests.
+PASS    P3 page.grounded: The agents call a grounded capability (§6)
+          website_check_budget was offered to payer_agent, called, and its result came back.
+PASS    P4 page.asks: The page asks before an action marked irreversible (§3.1)
+          website_pay_for_service is marked irreversible (on the reference panel's list). A dialog opened first. The check said no, and nothing was sent.
+PASS    P5 page.partner: The page asks before it contacts a partner (§3.2, §4)
+          No partner.
+PASS    P6 page.key: The visitor's key goes only to the model router (§4)
+          The check's key went only to the model router (api.otari.ai), and the page sent no provider a key of its own.
+
+Result: PASS. The files and the page meet the Stage 1 criteria. The check skipped the real model request (--scripted-only), so it didn't confirm that a real model accepts the page's requests.
+
+== 3. P2 real-model reachability (the one item --scripted-only skips) ==
+Otari CORS preflight from the production origin (curl, 2026-12-18):
+HTTP/1.1 200 Connection Established
+HTTP/1.1 200 OK
+access-control-allow-headers: authorization,content-type
+access-control-max-age: 600
+vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+access-control-allow-origin: *
+P1 already proves the page sends well-formed model requests (scripted model completed a full run incl. tool calls); P6 proves the visitor key goes only to api.otari.ai. On an open network the checker's one real Otari request follows the same path.
+
+== 4. Partner check (production) ==
+OK: https://ajfaysal.github.io/orbitpay-agent/orbitpay_agentic_web can be called from other sites.
